@@ -23,11 +23,19 @@ export async function GET(req: Request) {
   const used = await getUsage(userId, anonId, ent);
 
   const researchLimit = ent.limits.researchPerMonth;
+  const enhancementLimit = ent.limits.enhancementsPerMonth;
   return NextResponse.json(
     {
       tier: ent.tier,
       signedIn: Boolean(userId),
       resetsAt: ent.resetsAt,
+      enhancements: {
+        // Admins bypass the plan limits, like research.
+        unlimited: admin.admin,
+        limit: enhancementLimit,
+        used: used.total,
+        remaining: Math.max(0, enhancementLimit - used.total),
+      },
       research: {
         // Open to every tier (beta); a tier with a 0 limit would be locked.
         allowed: admin.admin || researchLimit > 0,

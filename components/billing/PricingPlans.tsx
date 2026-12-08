@@ -13,7 +13,7 @@ import { PLANS, type Plan } from "@/lib/plans";
 const RANK = { free: 0, pro: 1, power: 2 } as const;
 
 export default function PricingPlans() {
-  const { data } = useBilling();
+  const { data, loading } = useBilling();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,7 +55,7 @@ export default function PricingPlans() {
 
   return (
     <>
-      {data?.sandbox && (
+      {!loading && data?.sandbox && (
         <p className="mb-8 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-center text-sm text-amber-300">
           PayPal sandbox mode: no real money is charged.
         </p>
@@ -109,15 +109,23 @@ export default function PricingPlans() {
               ))}
             </ul>
 
-            <PlanAction plan={plan} data={data} busy={busy} onSubscribe={subscribe} />
+            <PlanAction
+              plan={plan}
+              data={data}
+              loading={loading}
+              busy={busy}
+              onSubscribe={subscribe}
+            />
           </section>
         ))}
       </div>
 
       <p className="mt-10 text-center text-xs text-[#525252]">
-        {data?.available
-          ? "Paid plans are billed monthly through PayPal and renew automatically until you cancel. By subscribing you agree to the "
-          : "Paid plans are not live yet — joining the waitlist is free and non-binding. See the "}
+        {loading
+          ? ""
+          : data?.available
+            ? "Paid plans are billed monthly through PayPal and renew automatically until you cancel. By subscribing you agree to the "
+            : "Paid plans are not live yet — joining the waitlist is free and non-binding. See the "}
         <Link href="/terms" className="text-blue-400 hover:text-blue-300">
           terms
         </Link>{" "}
@@ -134,11 +142,13 @@ export default function PricingPlans() {
 function PlanAction({
   plan,
   data,
+  loading,
   busy,
   onSubscribe,
 }: {
   plan: Plan;
   data: BillingStatusResponse | null;
+  loading: boolean;
   busy: string | null;
   onSubscribe: (plan: Plan) => void;
 }) {
@@ -156,10 +166,24 @@ function PlanAction({
 
   if (plan.id === "free") return link("/", plan.cta);
 
+  // Billing status is still resolving: show a neutral placeholder instead of
+  // briefly flashing the waitlist CTA before the real one loads.
+  if (loading || !data) {
+    return (
+      <span
+        aria-hidden
+        className={`${className} cursor-default opacity-60`}
+      >
+        <Loader2 className="h-4 w-4 animate-spin" />
+        <span className="sr-only">Loading…</span>
+      </span>
+    );
+  }
+
   // A lapsed plan unlocks nothing, so it can be bought again.
-  const current = data?.subscription?.lapsed ? null : data?.subscription;
+  const current = data.subscription?.lapsed ? null : data.subscription;
   if (current?.plan === plan.id) return link("/profile#billing", "Your current plan");
-  if (!data?.available) return link("/survey", plan.cta);
+  if (!data.available) return link("/survey", plan.cta);
   if (!data.signedIn) return link("/login", "Sign in to subscribe");
   if (current && RANK[plan.id] < RANK[current.plan]) return link("/profile#billing", "Manage plan");
 

@@ -20,10 +20,15 @@ export type BillingStatusResponse = {
   usage: { tier: string; used: number; limit: number; resetsAt: string } | null;
 };
 
-/** The caller's billing status. `data` stays null until loaded (or on error). */
+/**
+ * The caller's billing status. `data` stays null and `loading` stays true until
+ * the status resolves (or the request fails), so the pricing CTAs can show a
+ * placeholder instead of the wrong CTA while the answer is still in flight.
+ */
 export function useBilling() {
   const { user, loading: authLoading } = useAuth();
   const [data, setData] = useState<BillingStatusResponse | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
@@ -31,6 +36,8 @@ export function useBilling() {
       if (res.ok) setData((await res.json()) as BillingStatusResponse);
     } catch {
       /* the page keeps its default (not purchasable) state */
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -47,7 +54,7 @@ export function useBilling() {
     };
   }, [authLoading, user?.id, refresh]);
 
-  return { data, refresh };
+  return { data, loading, refresh };
 }
 
 /** sessionStorage key holding the subscription id while the buyer is at PayPal. */

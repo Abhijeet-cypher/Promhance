@@ -105,7 +105,11 @@ export async function enforceRateLimit(
   for (const { limit, windowSec } of windows) {
     if (await isRateLimited(`${scope}:${windowSec}:${ip}`, limit, windowSec)) {
       return NextResponse.json(
-        { error: "Too many requests. Please wait a moment and try again." },
+        {
+          error:
+            "You're enhancing very quickly. Please wait a moment before trying again.",
+          code: "rate_limited",
+        },
         { status: 429, headers: { "Retry-After": String(windowSec === 60 ? 60 : 3600) } }
       );
     }

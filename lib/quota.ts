@@ -125,7 +125,11 @@ export async function reserveQuota(
     return {
       ok: false,
       response: NextResponse.json(
-        { error: "Too many requests. Please wait a moment and try again.", code: "rate_limited" },
+        {
+          error: "You're enhancing very quickly. Please wait a moment before trying again.",
+          code: "rate_limited",
+          tier: ent.tier,
+        },
         { status: 429, headers: { "Retry-After": "60" } }
       ),
     };
