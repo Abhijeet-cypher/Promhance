@@ -75,7 +75,10 @@ export async function isRateLimited(
  */
 export function getClientIp(req: Request): string {
   const platform =
-    req.headers.get("x-real-ip") ?? req.headers.get("x-vercel-forwarded-for");
+    // req.headers.get("x-real-ip") ?? req.headers.get("x-vercel-forwarded-for");
+    req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-vercel-forwarded-for");
   if (platform) return platform.split(",")[0].trim();
 
   const forwarded = req.headers.get("x-forwarded-for");

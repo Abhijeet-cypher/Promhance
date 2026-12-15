@@ -2,7 +2,8 @@ import { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/markdown'
 
 // Regenerate the sitemap at most once a day so new/updated posts appear without a redeploy.
-export const revalidate = 86400;
+// export const revalidate = 86400;
+export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.promhance.com';

@@ -1,7 +1,7 @@
 import { getAllPosts } from "@/lib/markdown";
 
 export const dynamic = "force-static";
-export const revalidate = 3600;
+// export const revalidate = 3600;
 
 const BASE_URL = "https://www.promhance.com";
 

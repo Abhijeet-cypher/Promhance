@@ -53,7 +53,10 @@ export function checkoutPlanId(plan: PaidPlanId): string | null {
 export function isBillingConfigured(): boolean {
   // Guard against sandbox keys reaching the public production site, where
   // anyone could "buy" a plan with fake money.
-  if (process.env.VERCEL_ENV === "production" && paypalEnv() !== "live") return false;
+  // if (process.env.VERCEL_ENV === "production" && paypalEnv() !== "live") return false;
+  const isProduction =
+  process.env.VERCEL_ENV === "production" || process.env.APP_ENV === "production";
+if (isProduction && paypalEnv() !== "live") return false;
 
   return Boolean(
     process.env.PAYPAL_CLIENT_ID &&
