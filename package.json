@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:benefits": "node --test tests/user-benefits.test.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "paypal:setup": "node --env-file=.env.local scripts/paypal-setup.mjs",
     "extension:dev": "npm --prefix extension run dev",

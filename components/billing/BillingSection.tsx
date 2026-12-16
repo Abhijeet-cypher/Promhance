@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CreditCard, Loader2 } from "lucide-react";
+import { CreditCard, Loader2, Sparkles } from "lucide-react";
 import { PENDING_SUBSCRIPTION_KEY, useBilling } from "@/components/billing/use-billing";
 import { useAuth } from "@/components/AuthProvider";
 import { PLANS } from "@/lib/plans";
@@ -65,7 +65,7 @@ export default function BillingSection() {
   if (!user || !data) return null;
   const sub = data.subscription;
   // Nothing to show until billing is offered or the user already pays.
-  if (!sub && !data.available && activation === "idle") return null;
+  if (!sub && !data.available && !data.usage?.unlimited && activation === "idle") return null;
 
   const activePlan = sub && !sub.lapsed ? sub.plan : "free";
   const planName = PLANS.find((p) => p.id === activePlan)?.name ?? "Free";
@@ -150,7 +150,18 @@ export default function BillingSection() {
         </p>
       )}
 
-      {data.usage && (
+      {data.usage?.unlimited ? (
+        <div className="rounded-xl border border-blue-500/25 bg-blue-500/5 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-blue-300">
+            <Sparkles className="h-4 w-4" />
+            Supporter benefit · Unlimited usage
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-[#a1a1a1]">
+            Enjoy unlimited enhancements, refinements and Deep Research as a
+            thank-you from Promhance. This gift is included at no extra charge.
+          </p>
+        </div>
+      ) : data.usage && (
         <p className="text-xs text-[#525252]">
           {data.usage.limit} enhancements per month
           {data.usage.used > 0 ? ` · ${data.usage.used} used this period` : ""}
@@ -160,7 +171,7 @@ export default function BillingSection() {
       {error && <p className="text-xs text-red-400">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
-        {sub?.plan !== "power" && data.available && (
+        {!data.usage?.unlimited && sub?.plan !== "power" && data.available && (
           <Link href="/pricing" className="text-blue-400 hover:text-blue-300">
             {sub ? "Upgrade" : "See paid plans"}
           </Link>

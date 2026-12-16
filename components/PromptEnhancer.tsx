@@ -130,6 +130,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [limitInfo, setLimitInfo] = useState<LimitInfo | null>(null);
   const [limitModalOpen, setLimitModalOpen] = useState(false);
+  const [rateLimitNotice, setRateLimitNotice] = useState<string | null>(null);
   const [input, setInput]              = useState("");
   const [versions, setVersions]         = useState<PromptVersion[]>([]);
   const [activeVersion, setActiveVersion] = useState(1);
@@ -156,6 +157,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
   const [researchOn, setResearchOn] = useState(false);
   const [access, setAccess] = useState<ResearchAccess | null>(null);
   const [enhancementUsage, setEnhancementUsage] = useState<EnhancementUsage | null>(null);
+  const [supporterBenefit, setSupporterBenefit] = useState(false);
   const [researchNotes, setResearchNotes] = useState<ResearchNotes | null>(null);
   const [researchNotice, setResearchNotice] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -167,6 +169,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
       });
       if (!res.ok) return;
       const data = await res.json();
+      setSupporterBenefit(data?.supporterBenefit === true);
       if (data?.research) setAccess(data.research as ResearchAccess);
       if (data?.enhancements) setEnhancementUsage(data.enhancements as EnhancementUsage);
     } catch {
@@ -349,15 +352,9 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
     
     if (regen) setIsRegenerating(true);
     setLoading(true);
-    setVersions([]);
-    setActiveVersion(1);
-    setOutputMode(mode);
-    setPromptId(null);
-    setFeedback(null);
+    setRateLimitNotice(null);
     setRefineError(null);
-    setResearchNotes(null);
     setResearchNotice(null);
-    setNotesOpen(false);
     setLimitInfo(null);
     setLimitModalOpen(false);
     const usedResearch = researchOn;
@@ -376,16 +373,33 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
           research: usedResearch,
         }),
       });
-      if (res.status === 402 || res.status === 429) {
-        // Out of usage, feature not in plan, or throttled: surface the account
-        // prompt (sign-in or upgrade) rather than dumping text into the output.
+      if (res.status === 429) {
+        // Temporary abuse protection is separate from plan usage. Keep the
+        // previous result and show a retry notice without an upgrade prompt.
+        const retryAfter = Number(res.headers.get("Retry-After"));
+        const wait = retryAfter > 0 && Number.isFinite(retryAfter)
+          ? `Please try again in ${Math.ceil(retryAfter)} seconds.`
+          : "Please wait a moment before trying again.";
+        setRateLimitNotice(`${wait} Your remaining usage has not changed.`);
+        return;
+      }
+
+      setVersions([]);
+      setActiveVersion(1);
+      setOutputMode(mode);
+      setPromptId(null);
+      setFeedback(null);
+      setResearchNotes(null);
+      setNotesOpen(false);
+
+      if (res.status === 402) {
+        // Only exhausted usage or a feature outside the plan needs an
+        // account prompt (sign-in or upgrade).
         const body = await res.json().catch(() => null);
         const code =
           body?.code === "upgrade_required"
             ? "upgrade_required"
-            : body?.code === "rate_limited"
-              ? "rate_limited"
-              : "quota_exceeded";
+            : "quota_exceeded";
         setLimitInfo({
           message:
             typeof body?.error === "string" ? body.error : "You've reached your plan limit.",
@@ -460,7 +474,12 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
         );
       }
     } catch (err) {
-      // The limit modal is the message for 402/429 — don't echo an error into
+      setPromptId(null);
+      setFeedback(null);
+      setResearchNotes(null);
+      setNotesOpen(false);
+      setOutputMode(mode);
+      // The limit modal is the message for 402 — don't echo an error into
       // the output panel on top of it.
       if (shownInModal) {
         setVersions([]);
@@ -497,6 +516,9 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
     const baseVersion = activeVersion;
     setRefiningAction(action.id);
     setRefineError(null);
+    setRateLimitNotice(null);
+    setLimitInfo(null);
+    setLimitModalOpen(false);
     trackEvent("refine_prompt", {
       mode: outputMode,
       intensity,
@@ -514,14 +536,16 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
           anonId: getAnonId(),
         }),
       });
-      const data = await res.json();
-      if (res.status === 402 || res.status === 429) {
+      const data = await res.json().catch(() => null);
+      if (res.status === 429) {
+        setRefineError("Please wait a moment before refining again. Your remaining usage has not changed.");
+        return;
+      }
+      if (res.status === 402) {
         const code =
           data?.code === "upgrade_required"
             ? "upgrade_required"
-            : data?.code === "rate_limited"
-              ? "rate_limited"
-              : "quota_exceeded";
+            : "quota_exceeded";
         setLimitInfo({
           message: typeof data?.error === "string" ? data.error : "You've reached your plan limit.",
           code,
@@ -587,7 +611,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
   if (!isMounted) return null;
 
   return (
-    <div className="w-full flex flex-col lg:flex-row gap-5 sm:gap-6 items-stretch justify-center lg:h-[700px]">
+    <div className="w-full flex flex-col lg:flex-row gap-5 sm:gap-6 items-stretch justify-center lg:min-h-[700px]">
 
 
       {/* ══════════════ INPUT PANEL ══════════════ */}
@@ -745,7 +769,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
             <button
               onClick={() => enhancePrompt(false)}
               disabled={!canEnhance}
-              className="btn-primary btn-shimmer"
+              className="btn-primary btn-shimmer shrink-0"
             >
               {loading && !isRegenerating ? (
                 <>
@@ -766,7 +790,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                       if (unlimited) {
                         return (
                           <span
-                            title="Admins bypass plan limits"
+                            title={supporterBenefit ? "Unlimited usage included as a supporter benefit" : "Admins bypass plan limits"}
                             className="ml-2 text-sm font-bold text-white"
                           >
                             · unlimited
@@ -789,6 +813,22 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                 </>
               )}
             </button>
+
+            {rateLimitNotice && (
+              <p role="status" className="text-center text-xs leading-relaxed text-amber-300">
+                {rateLimitNotice}
+              </p>
+            )}
+
+            {supporterBenefit && (
+              <div className="flex shrink-0 items-start gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
+                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" strokeWidth={1.75} />
+                <p className="min-w-0 text-xs leading-relaxed">
+                  <span className="block font-medium text-blue-300">Supporter benefit · Unlimited usage</span>
+                  <span className="block text-[11px] text-[#a1a1a1]">Thank you for supporting Promhance.</span>
+                </p>
+              </div>
+            )}
 
             {enhancementUsage && !enhancementUsage.unlimited && (
               (() => {
@@ -841,10 +881,10 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
 
       {/* ══════════════ OUTPUT PANEL ══════════════ */}
       {(output || loading || limitInfo || window.innerWidth >= 1024) && (
-        <div className={`w-full lg:w-1/2 transition-all duration-500 ${
+        <div className={`w-full lg:relative lg:w-1/2 transition-all duration-500 ${
           !output && !loading && !streaming && !limitInfo ? "opacity-40 lg:opacity-100 pointer-events-none lg:pointer-events-auto" : "opacity-100"
         }`}>
-          <div className={`bg-[#111111] border rounded-2xl flex flex-col h-full min-h-[580px] lg:min-h-[640px] transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.4)] overflow-hidden ${
+          <div className={`bg-[#111111] border rounded-2xl flex flex-col h-full min-h-[580px] lg:absolute lg:inset-0 lg:min-h-[640px] transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.4)] overflow-hidden ${
             (output || limitInfo) && !loading && !streaming ? "border-blue-500/20 hover:border-blue-500/30" : "border-[#2a2a2a] hover:border-[#3a3a3a]"
           }`}>
 
@@ -1122,7 +1162,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                           ? "Deep Research runs"
                           : "enhancements";
                   const description =
-                    anon && limitInfo.code !== "rate_limited" && limitInfo.limit
+                    anon && limitInfo.limit
                       ? `You've used all ${limitInfo.limit} free ${kindLabel} available this month. Create a free account to continue enhancing your prompts.`
                       : limitInfo.message;
                   const resets = limitInfo.resetsAt
@@ -1140,11 +1180,9 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                         </div>
                         <div className="space-y-1.5">
                           <p className="text-sm font-medium text-white">
-                            {limitInfo.code === "rate_limited"
-                              ? "Slow down a moment"
-                              : anon
-                                ? "You've hit the free limit"
-                                : "You've reached your limit"}
+                            {anon
+                              ? "You've hit the free limit"
+                              : "You've reached your limit"}
                           </p>
                           <p className="text-xs text-[#a1a1a1] leading-relaxed">{description}</p>
                           {resets && (
@@ -1270,7 +1308,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                     })}
                   </div>
                   {refineError && (
-                    <p className="text-[10px] text-red-400 mt-2">{refineError}</p>
+                    <p role="status" className="text-[10px] text-red-400 mt-2">{refineError}</p>
                   )}
                 </div>
               </div>

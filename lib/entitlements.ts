@@ -2,10 +2,13 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { PLAN_LIMITS, type PlanLimits, type TierId } from "@/lib/plans";
 import { grantsAccess, isRenewing } from "@/lib/billing-state";
 import { isBillingConfigured, paypalEnv } from "@/lib/paypal";
+import { hasUnlimitedUsage } from "@/lib/user-benefits";
 
 export type Entitlements = {
   tier: TierId;
   limits: PlanLimits;
+  /** Admin-granted gift, independent of the user's subscription and tier. */
+  unlimitedUsage: boolean;
   /** Counter bucket key, e.g. "2026-11-01". Changes when the quota resets. */
   period: string;
   /** ISO timestamp when the quota resets. */
@@ -50,7 +53,7 @@ function calendarPeriod(now = new Date()): { period: string; resetsAt: string } 
 }
 
 function build(tier: TierId, period: string, resetsAt: string): Entitlements {
-  return { tier, limits: PLAN_LIMITS[tier], period, resetsAt };
+  return { tier, limits: PLAN_LIMITS[tier], unlimitedUsage: false, period, resetsAt };
 }
 
 type SubscriptionRow = {
@@ -69,6 +72,15 @@ type SubscriptionRow = {
  * cycle so usage resets on the renewal date, not the 1st of the month.
  */
 export async function getEntitlements(userId: string | null): Promise<Entitlements> {
+  const [plan, unlimitedUsage] = await Promise.all([
+    getPlanEntitlements(userId),
+    hasUnlimitedUsage(userId),
+  ]);
+  return { ...plan, unlimitedUsage };
+}
+
+/** Billing can be cached; gifts are re-read separately on every request. */
+async function getPlanEntitlements(userId: string | null): Promise<Entitlements> {
   const cal = calendarPeriod();
   if (!userId) return build("anonymous", cal.period, cal.resetsAt);
 

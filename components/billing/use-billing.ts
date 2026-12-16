@@ -17,7 +17,7 @@ export type BillingStatusResponse = {
     /** Payment failed long enough that paid access is off, but PayPal may still retry. */
     lapsed: boolean;
   } | null;
-  usage: { tier: string; used: number; limit: number; resetsAt: string } | null;
+  usage: { tier: string; unlimited: boolean; used: number; limit: number; resetsAt: string } | null;
 };
 
 /**

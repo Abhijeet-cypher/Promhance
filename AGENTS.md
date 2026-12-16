@@ -8,7 +8,8 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - `npm run dev` — dev server on http://localhost:3000
 - `npm run build` / `npm start`
 - `npm run lint` — ESLint flat config (`eslint`, no args)
-- No test runner and no typecheck script exist. For types, run `npx tsc --noEmit`.
+- `npm run test:benefits` — focused supporter-benefit regression checks using Node's built-in test runner (isolated storage/session fakes, no live services).
+- No typecheck script exists. For types, run `npx tsc --noEmit`.
 
 ## Browser extension (`extension/`)
 
@@ -62,6 +63,7 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - Analytics strategy is **hybrid**: product metrics come from Supabase (admin dashboard); marketing/traffic/SEO stay in GA4 (`G-CV5SK9CN9S`, already loaded in `app/layout.tsx`). No separate analytics DB.
 - Country: `profiles.country` (+ `country_source`) added by `supabase/migrations/20251007000000_profile_country.sql`. `lib/geo.ts` infers it from edge headers (`cf-ipcountry` → `x-vercel-ip-country`) on first read; users correct it at `/profile` (`/api/profile`, `components/ProfilePage.tsx`), which flips `country_source` to `'self'` so inference never overwrites it.
 - `/admin` is `noindex` and disallowed in `app/robots.ts`. `/profile` is `noindex` too but not disallowed.
+- Supporter gifts: Admin → Users grants/revokes unlimited enhancements, refinements and Deep Research via `PATCH /api/admin/users`. `user_benefits` is service-role-only (migration `20261216000000_user_benefits.sql`); never store or trust this flag in user-editable profiles or auth metadata. `lib/user-benefits.ts` re-reads gifts on every entitlement check, independent of the cached billing plan. Gifts bypass quota reservations, keep billing unchanged and persist until explicitly revoked. See `docs/supporter-benefits.md`.
 
 ## Viral prompts data (two sources — only one is live)
 

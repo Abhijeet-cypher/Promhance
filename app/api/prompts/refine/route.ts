@@ -38,7 +38,8 @@ function parseBody(value: unknown): Record<string, unknown> | null {
 export async function POST(req: Request) {
   let reservation: Reservation | null = null;
   try {
-    const limited = await enforceRateLimit(req, "refine", 15, 300);
+    // Match enhancement abuse protection without a separate daily quota.
+    const limited = await enforceRateLimit(req, "refine", 60);
     if (limited) return limited;
 
     if (!isConfigured()) {

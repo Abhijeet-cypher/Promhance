@@ -49,6 +49,7 @@ export async function GET() {
           : null,
       usage: {
         tier: ent.tier,
+        unlimited: ent.unlimitedUsage,
         used: used.total,
         limit: ent.limits.enhancementsPerMonth,
         resetsAt: ent.resetsAt,

@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/outreachpilot_exports/
 
 # debug
 npm-debug.log*

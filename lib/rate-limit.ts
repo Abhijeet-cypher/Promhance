@@ -87,27 +87,27 @@ export function getClientIp(req: Request): string {
 type Limit = { limit: number; windowSec: number };
 
 /**
- * Applies a per-minute and a per-day limit for `scope` (e.g. "enhance").
+ * Applies a per-minute and optional per-day limit for `scope`.
  * Returns a 429 response when blocked, otherwise null.
  */
 export async function enforceRateLimit(
   req: Request,
   scope: string,
   perMinute: number,
-  perDay: number
+  perDay?: number
 ): Promise<NextResponse | null> {
   const ip = getClientIp(req);
   const windows: Limit[] = [
     { limit: perMinute, windowSec: 60 },
-    { limit: perDay, windowSec: 86_400 },
   ];
+  if (perDay !== undefined) windows.push({ limit: perDay, windowSec: 86_400 });
 
   for (const { limit, windowSec } of windows) {
     if (await isRateLimited(`${scope}:${windowSec}:${ip}`, limit, windowSec)) {
       return NextResponse.json(
         {
           error:
-            "You're enhancing very quickly. Please wait a moment before trying again.",
+            "Too many requests. Please wait before trying again.",
           code: "rate_limited",
         },
         { status: 429, headers: { "Retry-After": String(windowSec === 60 ? 60 : 3600) } }
