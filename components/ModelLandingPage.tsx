@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PromptEnhancer from "@/components/PromptEnhancer";
+import RecognitionBadge from "@/components/RecognitionBadge";
 import Footer from "@/components/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 
@@ -43,6 +44,9 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
             <p className="animate-fade-in-up max-w-xl mx-auto text-base sm:text-lg text-[#a1a1a1] leading-relaxed">
               {config.intro}
             </p>
+            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
+              <RecognitionBadge />
+            </div>
           </div>
           <div className="animate-fade-in-up pb-4">
             <PromptEnhancer defaultMode={config.defaultMode ?? "LLM Prompt"} />
