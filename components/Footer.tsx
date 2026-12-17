@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Github, Linkedin, Wand2, Image as ImageIcon, Video, MessageSquare, Sparkles } from "lucide-react";
 import NewsletterSignup from "@/components/NewsletterSignup";
+import RecognitionBadge from "@/components/RecognitionBadge";
 
 const toolLinks = [
   { href: "/", label: "Prompt Enhancer", desc: "Optimize any prompt using AI", icon: Wand2 },
@@ -47,6 +48,7 @@ export default function Footer() {
                 </a>
               ))}
             </div>
+            <RecognitionBadge compact />
           </div>
 
           <div>
