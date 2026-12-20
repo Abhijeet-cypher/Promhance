@@ -1,4 +1,5 @@
 import PromptEnhancer from "@/components/PromptEnhancer";
+import RecognitionBadge from "@/components/RecognitionBadge";
 import Footer from "@/components/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 import { Metadata } from 'next';
@@ -85,6 +86,9 @@ export default function MidjourneyPage() {
             >
               Generate breathtaking AI art. Describe your vision, and we&apos;ll instantly format it with the optimal lighting, camera parameters, and aesthetic tags Midjourney loves.
             </p>
+            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
+              <RecognitionBadge />
+            </div>
           </div>
 
           {/* Enhancer Component */}
@@ -181,4 +185,3 @@ export default function MidjourneyPage() {
     </main>
   );
 }
-

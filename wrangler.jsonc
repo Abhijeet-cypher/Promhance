@@ -6,5 +6,14 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "promhance" }],
-  "images": { "binding": "IMAGES" }
+  "images": { "binding": "IMAGES" },
+  // Non-secret runtime values only. Each deploy replaces dashboard text variables
+  // with this list, so anything sensitive must be added in the dashboard as a Secret.
+  "vars": {
+    "APP_ENV": "production",
+    "BILLING_ADMIN_ONLY": "false",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://evjizlhtgswunajxwzpk.supabase.co",
+    "PAYPAL_ENV": "live",
+    "SITE_URL": "https://www.promhance.com"
+  }
 }

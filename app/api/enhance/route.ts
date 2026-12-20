@@ -36,7 +36,8 @@ export async function POST(req: Request) {
 
 async function handlePost(req: Request) {
   try {
-    const limited = await enforceRateLimit(req, "enhance", 10, 200);
+    // Generous abuse guard for shared connections; plan usage is monthly.
+    const limited = await enforceRateLimit(req, "enhance", 60);
     if (limited) return limited;
 
     const declaredSize = Number(req.headers.get("content-length") ?? 0);

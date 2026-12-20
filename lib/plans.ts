@@ -22,8 +22,6 @@ export type PlanLimits = {
    * enhancement, and it is the most token-hungry feature, so it is capped.
    */
   researchPerMonth: number;
-  /** Per-minute burst limit per identity. */
-  perMinute: number;
 };
 
 /**
@@ -31,10 +29,10 @@ export type PlanLimits = {
  * table; the /pricing copy in PLANS below must be kept in step by hand.
  */
 export const PLAN_LIMITS: Record<TierId, PlanLimits> = {
-  anonymous: { enhancementsPerMonth: 10, detailPerMonth: 0, refinePerMonth: 0, researchPerMonth: 3, perMinute: 5 },
-  free: { enhancementsPerMonth: 30, detailPerMonth: 5, refinePerMonth: 5, researchPerMonth: 5, perMinute: 5 },
-  pro: { enhancementsPerMonth: 300, detailPerMonth: null, refinePerMonth: 60, researchPerMonth: 15, perMinute: 15 },
-  power: { enhancementsPerMonth: 1000, detailPerMonth: null, refinePerMonth: 200, researchPerMonth: 60, perMinute: 30 },
+  anonymous: { enhancementsPerMonth: 10, detailPerMonth: 0, refinePerMonth: 0, researchPerMonth: 3 },
+  free: { enhancementsPerMonth: 30, detailPerMonth: 5, refinePerMonth: 5, researchPerMonth: 5 },
+  pro: { enhancementsPerMonth: 300, detailPerMonth: null, refinePerMonth: 60, researchPerMonth: 15 },
+  power: { enhancementsPerMonth: 1000, detailPerMonth: null, refinePerMonth: 200, researchPerMonth: 60 },
 };
 
 /** Anonymous ids are client-generated and resettable, so each IP also gets a monthly ceiling of this multiple. */

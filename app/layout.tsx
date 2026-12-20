@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
-// import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 /** True for `next build` / `next start` and deployments; false for `npm run dev`. */

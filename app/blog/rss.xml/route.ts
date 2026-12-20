@@ -1,7 +1,7 @@
 import { getAllPosts } from "@/lib/markdown";
 
+// Built once per deploy (no time-based revalidation on Cloudflare's static-assets cache).
 export const dynamic = "force-static";
-// export const revalidate = 3600;
 
 const BASE_URL = "https://www.promhance.com";
 

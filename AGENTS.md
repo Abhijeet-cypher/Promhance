@@ -8,7 +8,8 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - `npm run dev` — dev server on http://localhost:3000
 - `npm run build` / `npm start`
 - `npm run lint` — ESLint flat config (`eslint`, no args)
-- No test runner and no typecheck script exist. For types, run `npx tsc --noEmit`.
+- `npm run test:benefits` — focused supporter-benefit regression checks using Node's built-in test runner (isolated storage/session fakes, no live services).
+- No typecheck script exists. For types, run `npx tsc --noEmit`.
 
 ## Browser extension (`extension/`)
 
@@ -22,6 +23,16 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 
 - `/api/enhance`, `/api/prompts/refine`, and `/api/promai` require `DEEPSEEK_API_KEY` in `.env.local`; without it they return HTTP 500. `.env*` is gitignored. Optional: `DEEPSEEK_MODEL` (default `deepseek-flash`), `DEEPSEEK_BASE_URL`, `DEEPSEEK_THINKING` (default `disabled`).
 - Supabase env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) power auth + persistence. Without them, history/refinements are disabled but enhancement still works.
+
+## Deployment (Cloudflare Workers via OpenNext)
+
+- Production is moving from Vercel to Cloudflare Workers using `@opennextjs/cloudflare` (`wrangler.jsonc`, `open-next.config.ts`, `public/_headers`). Workers Builds (Git integration) builds the `main` branch with `npx opennextjs-cloudflare build` and deploys with `npx opennextjs-cloudflare deploy`. Until the domain cutover is done, Vercel also builds `main`; keep the code working on both.
+- Requires `next` ≥ 16.4.5 (OpenNext peer range) and Node 22 (`.nvmrc`; Wrangler needs ≥ 22.19). OpenNext on Windows is not guaranteed — rely on the Cloudflare build, not a local Windows deploy.
+- Env vars live in three places, and setting one does not set the others: `wrangler.jsonc` `vars` (non-secret runtime values; each deploy **replaces** dashboard text variables with this list), dashboard **Settings → Variables and Secrets** as type Secret (everything sensitive), and **Settings → Build → Build variables** (needed at build time: all `NEXT_PUBLIC_*`, plus the PayPal/Supabase values static pages read, e.g. `isBillingPublic()` on `/terms` and `/privacy`). Never put a secret in `wrangler.jsonc`.
+- Caching uses the read-only static-assets incremental cache: no ISR/`revalidate`, no `revalidatePath`/`revalidateTag`. Use `dynamic = "force-static"` or fully dynamic routes. Blog pages are prerendered (`dynamicParams = false`) because `lib/markdown.ts` reads `content/blog` from disk, which does not exist at runtime on Workers — never add runtime `fs` reads.
+- No `runtime = "edge"` (unsupported by OpenNext); `maxDuration` is ignored. Avoid native Node addons (`sharp`, canvas). Module-level state (e.g. `inFlight` maps, in-memory rate-limit fallback) is per isolate, not shared; set `UPSTASH_REDIS_*` for real rate limiting.
+- Client IP comes from `cf-connecting-ip` (`lib/rate-limit.ts`); country from `cf-ipcountry` (`lib/geo.ts`). Production is detected via `APP_ENV=production` (Cloudflare) or `VERCEL_ENV=production` (Vercel).
+- Rollback: Cloudflare dashboard → Workers & Pages → promhance → Deployments → ⋯ → Rollback.
 
 ## Architecture
 
@@ -51,7 +62,7 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - Setup, testing and go-live steps: `docs/paypal-setup.md`. Migration `20261128000000_paypal_billing.sql`. Env: `PAYPAL_*`, `BILLING_ADMIN_ONLY`.
 - `lib/paypal.ts` (REST client), `lib/billing-state.ts` (pure access rules), `lib/billing.ts` (`syncSubscription`, the **only** writer of `subscriptions`). Routes in `app/api/billing/`.
 - Never grant access from a client redirect or a webhook body: always re-read from PayPal. No access until PayPal reports a payment.
-- Rows are tagged with `environment`; sandbox rows never unlock live. `VERCEL_ENV=production` refuses sandbox keys.
+- Rows are tagged with `environment`; sandbox rows never unlock live. Production (`APP_ENV=production` on Cloudflare, `VERCEL_ENV=production` on Vercel) refuses sandbox keys.
 - Features not built yet go in `comingSoon` in `lib/plans.ts`, not `features`.
 
 ## Admin dashboard & profile
@@ -62,6 +73,7 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - Analytics strategy is **hybrid**: product metrics come from Supabase (admin dashboard); marketing/traffic/SEO stay in GA4 (`G-CV5SK9CN9S`, already loaded in `app/layout.tsx`). No separate analytics DB.
 - Country: `profiles.country` (+ `country_source`) added by `supabase/migrations/20251007000000_profile_country.sql`. `lib/geo.ts` infers it from edge headers (`cf-ipcountry` → `x-vercel-ip-country`) on first read; users correct it at `/profile` (`/api/profile`, `components/ProfilePage.tsx`), which flips `country_source` to `'self'` so inference never overwrites it.
 - `/admin` is `noindex` and disallowed in `app/robots.ts`. `/profile` is `noindex` too but not disallowed.
+- Supporter gifts: Admin → Users grants/revokes unlimited enhancements, refinements and Deep Research via `PATCH /api/admin/users`. `user_benefits` is service-role-only (migration `20261216000000_user_benefits.sql`); never store or trust this flag in user-editable profiles or auth metadata. `lib/user-benefits.ts` re-reads gifts on every entitlement check, independent of the cached billing plan. Gifts bypass quota reservations, keep billing unchanged and persist until explicitly revoked. See `docs/supporter-benefits.md`.
 
 ## Viral prompts data (two sources — only one is live)
 
@@ -87,3 +99,21 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - Tailwind v4 is CSS-first: no `tailwind.config`; theme tokens and custom animations live in `app/globals.css` (`@import "tailwindcss"`, `@theme inline`).
 - Reuse existing design tokens/utilities (`bg-[#111111]`, `text-[#a1a1a1]`, `.animate-fade-in-up`, `.btn-shimmer`) to stay consistent with the dark, blue-accent theme.
 - `next.config.ts` redirects apex `promhance.com` to `www.promhance.com`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

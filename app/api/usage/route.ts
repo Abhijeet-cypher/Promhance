@@ -28,18 +28,19 @@ export async function GET(req: Request) {
     {
       tier: ent.tier,
       signedIn: Boolean(userId),
+      supporterBenefit: ent.unlimitedUsage,
       resetsAt: ent.resetsAt,
       enhancements: {
         // Admins bypass the plan limits, like research.
-        unlimited: admin.admin,
+        unlimited: admin.admin || ent.unlimitedUsage,
         limit: enhancementLimit,
         used: used.total,
         remaining: Math.max(0, enhancementLimit - used.total),
       },
       research: {
         // Open to every tier (beta); a tier with a 0 limit would be locked.
-        allowed: admin.admin || researchLimit > 0,
-        unlimited: admin.admin,
+        allowed: admin.admin || ent.unlimitedUsage || researchLimit > 0,
+        unlimited: admin.admin || ent.unlimitedUsage,
         limit: researchLimit,
         used: used.research,
       },

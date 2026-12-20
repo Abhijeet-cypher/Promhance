@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { getClientIp, isRateLimited } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
 import { getEntitlements, type Entitlements } from "@/lib/entitlements";
 import { ANON_IP_MULTIPLIER } from "@/lib/plans";
 import { isQuotaEnforced } from "@/lib/app-settings";
@@ -115,25 +115,11 @@ export async function reserveQuota(
   if (!(await isQuotaEnforced())) return { ok: true, reservation: NOOP };
 
   const ent = await getEntitlements(userId);
+  if (ent.unlimitedUsage) return { ok: true, reservation: NOOP };
   const { limits } = ent;
   const ip = getClientIp(req);
 
   const idKey = userId ? `u:${userId}` : anonId ? `a:${anonId}` : `ip:${ip}`;
-
-  // Short-window burst guard per identity (on top of the per-IP limiter).
-  if (await isRateLimited(`burst:${idKey}`, limits.perMinute, 60)) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        {
-          error: "You're enhancing very quickly. Please wait a moment before trying again.",
-          code: "rate_limited",
-          tier: ent.tier,
-        },
-        { status: 429, headers: { "Retry-After": "60" } }
-      ),
-    };
-  }
 
   // Features the tier does not have at all.
   if (kind === "detail" && limits.detailPerMonth === 0) {
@@ -215,7 +201,7 @@ export async function reserveQuota(
  * monthly limits in PLAN_LIMITS). Unlike {@link reserveQuota} this is ALWAYS
  * enforced, independent of the admin "plan limits" switch, because a research
  * run is the most token-hungry feature:
- *  - admins (ADMIN_EMAILS) bypass the limit, so the feature is easy to test;
+ *  - admins (ADMIN_EMAILS) and explicitly gifted supporters bypass the limit;
  *  - signed-out visitors are counted per anonymous id AND per IP (ceiling of
  *    ANON_IP_MULTIPLIER x), since an anonymous id is trivially reset;
  *  - it fails CLOSED if usage storage is unavailable, so a bookkeeping outage
@@ -230,6 +216,7 @@ export async function reserveResearch(
 
   const { userId, anonId } = opts;
   const ent = await getEntitlements(userId);
+  if (ent.unlimitedUsage) return { ok: true, reservation: NOOP };
   const { limits } = ent;
 
   if (limits.researchPerMonth <= 0) {

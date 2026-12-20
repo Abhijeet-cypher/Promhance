@@ -1,5 +1,6 @@
 import PromptEnhancer from "@/components/PromptEnhancer";
 import TrustStrip from "@/components/TrustStrip";
+import RecognitionBadge from "@/components/RecognitionBadge";
 import AICompatibility from "@/components/AICompatibility";
 import Footer from "@/components/Footer";
 import { brandify } from "@/components/Brand";
@@ -97,6 +98,9 @@ export default function Home() {
             >
               Transform rough ideas into masterfully engineered AI prompts — in seconds.
             </p>
+            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
+              <RecognitionBadge />
+            </div>
           </div>
 
           {/* ── Enhancer Tool ── */}

@@ -1,4 +1,5 @@
 import PromptEnhancer from "@/components/PromptEnhancer";
+import RecognitionBadge from "@/components/RecognitionBadge";
 import Footer from "@/components/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 import { Metadata } from 'next';
@@ -85,6 +86,9 @@ export default function YouTubePage() {
             >
               Create content that hooks viewers. Give us your video concept, and we&apos;ll format it into an expert prompt for LLMs to generate high-retention scripts, brilliant titles, and optimized descriptions.
             </p>
+            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
+              <RecognitionBadge />
+            </div>
           </div>
 
           {/* Enhancer Component */}
@@ -181,4 +185,3 @@ export default function YouTubePage() {
     </main>
   );
 }
-

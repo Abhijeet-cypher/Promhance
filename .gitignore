@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/outreachpilot_exports/
 
 # debug
 npm-debug.log*
@@ -41,7 +42,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-
-.open-next
-.wrangler
+# cloudflare workers (OpenNext build output, wrangler state, local secrets)
+/.open-next/
+/.wrangler/
 .dev.vars*

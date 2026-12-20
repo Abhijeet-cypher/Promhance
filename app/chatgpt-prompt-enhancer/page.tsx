@@ -1,4 +1,5 @@
 import PromptEnhancer from "@/components/PromptEnhancer";
+import RecognitionBadge from "@/components/RecognitionBadge";
 import Footer from "@/components/Footer";
 import { brandify } from "@/components/Brand";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -343,6 +344,9 @@ export default function ChatGPTPage() {
               our AI will automatically structure it into a perfect, role-driven
               prompt designed to get the best responses.
             </p>
+            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
+              <RecognitionBadge />
+            </div>
           </div>
 
           {/* Enhancer Tool */}
@@ -623,4 +627,3 @@ export default function ChatGPTPage() {
     </main>
   );
 }
-

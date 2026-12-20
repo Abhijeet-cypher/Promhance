@@ -12,9 +12,8 @@ export type LimitInfo = {
   /**
    * 'quota_exceeded'  = out of usage;
    * 'upgrade_required' = feature not in plan;
-   * 'rate_limited'    = short-window throttle (may also mean out of usage).
    */
-  code: "quota_exceeded" | "upgrade_required" | "rate_limited";
+  code: "quota_exceeded" | "upgrade_required";
   /** 'anonymous' | 'free' | 'pro' | 'power' (when the server could resolve it). */
   tier?: string;
   /** Which feature was hit: basic | detail | refine | research. */
@@ -39,8 +38,7 @@ export default function LimitReachedModal({
   onClose: () => void;
 }) {
   const { signInWithGoogle, user } = useAuth();
-  // Prefer the server-reported tier; otherwise trust the auth context so a
-  // signed-in user throttled by the per-IP limiter still sees the upgrade CTA.
+  // Prefer the server-reported tier; otherwise use the auth context.
   const anon = info.tier ? info.tier === "anonymous" : !user;
 
   const handleGoogle = useCallback(() => {
@@ -71,21 +69,16 @@ export default function LimitReachedModal({
       })
     : null;
 
-  const throttled = info.code === "rate_limited";
-  const heading = throttled
-    ? anon
-      ? "Slow down a moment"
-      : "You're going a bit fast"
-    : anon
-      ? "You've hit the free limit"
-      : "You've reached your limit";
+  const heading = anon
+    ? "You've hit the free limit"
+    : "You've reached your limit";
   const kindLabel = info.kind ? (KIND_LABEL[info.kind] ?? "use") : "usage";
 
   // Primary description. For an anonymous free-limit hit we use a single,
   // self-contained sentence (the amount + the next step) instead of echoing
   // the server message and repeating the plan details.
   const description =
-    anon && !throttled && info.limit != null && info.limit > 0
+    anon && info.limit != null && info.limit > 0
       ? `You've used all ${info.limit} free ${kindLabel}${
           info.limit === 1 ? "" : "s"
         } available this month. Create a free account to continue enhancing your prompts.`
