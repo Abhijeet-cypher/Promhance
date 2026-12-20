@@ -1,4 +1,4 @@
-# ✨ Promhance
+# ✨ Promhance - AI Prompt Enhancer Tool
 
 > A sleek, AI-powered tool that transforms raw ideas into masterfully engineered LLM prompts.
 

@@ -52,8 +52,11 @@ export function checkoutPlanId(plan: PaidPlanId): string | null {
 /** True when billing can run at all on this deployment. */
 export function isBillingConfigured(): boolean {
   // Guard against sandbox keys reaching the public production site, where
-  // anyone could "buy" a plan with fake money.
-  if (process.env.VERCEL_ENV === "production" && paypalEnv() !== "live") return false;
+  // anyone could "buy" a plan with fake money. Vercel sets VERCEL_ENV itself;
+  // on Cloudflare Workers, APP_ENV=production comes from wrangler.jsonc `vars`.
+  const isProduction =
+    process.env.VERCEL_ENV === "production" || process.env.APP_ENV === "production";
+  if (isProduction && paypalEnv() !== "live") return false;
 
   return Boolean(
     process.env.PAYPAL_CLIENT_ID &&

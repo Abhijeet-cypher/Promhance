@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare Workers build output and wrangler state.
+    ".open-next/**",
+    ".wrangler/**",
     // The extension is a separate WXT project with its own toolchain.
     "extension/**",
   ]),

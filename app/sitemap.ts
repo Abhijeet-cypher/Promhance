@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/markdown'
 
-// Regenerate the sitemap at most once a day so new/updated posts appear without a redeploy.
-export const revalidate = 86400;
+// Built once per deploy: posts live in the repo, so a new post ships with a redeploy.
+// Cloudflare's static-assets cache does not support time-based revalidation.
+export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.promhance.com';

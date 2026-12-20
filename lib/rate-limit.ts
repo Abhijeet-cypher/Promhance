@@ -71,11 +71,14 @@ export async function isRateLimited(
 
 /**
  * Best-effort client IP. Prefers headers the hosting platform sets itself
- * over the client-appendable X-Forwarded-For chain.
+ * over the client-appendable X-Forwarded-For chain. `cf-connecting-ip` is set
+ * by Cloudflare (Workers); the others cover Vercel.
  */
 export function getClientIp(req: Request): string {
   const platform =
-    req.headers.get("x-real-ip") ?? req.headers.get("x-vercel-forwarded-for");
+    req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-vercel-forwarded-for");
   if (platform) return platform.split(",")[0].trim();
 
   const forwarded = req.headers.get("x-forwarded-for");

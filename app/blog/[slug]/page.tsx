@@ -10,6 +10,8 @@ import Link from "next/link";
 import { Metadata } from "next";
 import Footer from "@/components/Footer";
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const posts = await getAllPosts();
   return posts.map((post) => ({
