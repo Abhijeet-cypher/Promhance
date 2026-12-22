@@ -15,5 +15,11 @@
     "NEXT_PUBLIC_SUPABASE_URL": "https://evjizlhtgswunajxwzpk.supabase.co",
     "PAYPAL_ENV": "live",
     "SITE_URL": "https://www.promhance.com"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   }
 }
