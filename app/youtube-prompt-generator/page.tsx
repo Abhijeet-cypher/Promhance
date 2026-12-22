@@ -5,7 +5,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'YouTube Script & Title Prompt Generator',
+  title: 'YouTube Prompt Generator for Scripts & Titles',
   description: 'Generate high-retention YouTube scripts, catchy titles, and optimized video descriptions. Transform your topic ideas into viral-ready AI prompts.',
   keywords: [
     'youtube prompt generator',

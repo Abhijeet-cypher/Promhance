@@ -65,7 +65,7 @@ const FAQS = [
   },
   {
     q: "Does PromAI store my questions or prompts?",
-    a: "PromAI conversations are not saved to your Promhance history. Your messages are sent to Google's Gemini API to generate replies, and Promhance does not sell them or use them to train AI models.",
+    a: "PromAI conversations are not saved to your Promhance history. Your messages are sent to a third-party AI provider (currently DeepSeek) to generate replies, and Promhance does not sell them or use them to train AI models.",
   },
 ];
 

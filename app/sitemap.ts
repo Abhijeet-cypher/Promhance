@@ -26,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: `${baseUrl}/`,
-      lastModified: new Date('2026-11-24'),
+      lastModified: new Date('2026-12-22'),
       changeFrequency: 'weekly',
       priority: 1.0,
     },
@@ -37,6 +37,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/prompt-improver`,
+      lastModified: new Date('2026-12-22'),
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/image-prompt-enhancer`,
+      lastModified: new Date('2026-12-22'),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/midjourney-prompt-generator`,
       lastModified: new Date('2026-09-22'),
       changeFrequency: 'monthly',
@@ -44,13 +56,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/youtube-prompt-generator`,
-      lastModified: new Date('2026-09-22'),
+      lastModified: new Date('2026-12-22'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/claude-prompt-improver`,
-      lastModified: new Date('2026-09-25'),
+      lastModified: new Date('2026-12-22'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -74,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/viral-prompts`,
-      lastModified: new Date('2026-09-22'),
+      lastModified: new Date('2026-12-22'),
       changeFrequency: 'weekly',
       priority: 0.9,
     },

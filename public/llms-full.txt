@@ -20,17 +20,25 @@ This file expands on `llms.txt` with full descriptions of every page and guide o
 https://www.promhance.com/promai
 Promhance's built-in AI assistant. Ask mode answers questions on writing, coding, marketing, research, and prompt engineering. Test mode runs any prompt as-is and streams back the exact model output, so users can judge a prompt's quality without opening ChatGPT, Claude, or Gemini in another tab. Free, no sign-up, no persistence.
 
+### Prompt Improver
+https://www.promhance.com/prompt-improver
+Rewrites an existing prompt so it is clearer and more specific, keeping the original goal. Includes a table matching bad answers to missing prompt details, four annotated before/after examples (email, coding, study, marketing), a guide to the Low, Medium and High Enhancement Depth settings, a copy-paste prompt for improving prompts inside ChatGPT or Claude, and an FAQ.
+
 ### ChatGPT Prompt Enhancer
 https://www.promhance.com/chatgpt-prompt-enhancer
 Turns vague ideas into expert-level ChatGPT prompts in one click. Adds role context, constraints, and output format automatically. Includes prompt engineering techniques (role prompting, chain-of-thought, few-shot, constraint injection), before/after examples, ready-to-enhance templates by category, and pro tips.
 
 ### Claude Prompt Improver
 https://www.promhance.com/claude-prompt-improver
-Rewrites a rough idea into a structured prompt for Claude: clear role, context, XML-style separation of instructions and data, examples, and an explicit output format. Includes tips, a before/after example and an FAQ.
+Rewrites a rough idea into a structured prompt for Claude: clear role, context, XML-style separation of instructions and data, examples, and an explicit output format. Includes tips, a before/after example, a free Claude Code prompt improver skill (https://www.promhance.com/skills/prompt-improver/SKILL.md) with install commands, and an FAQ.
 
 ### Gemini Prompt Enhancer
 https://www.promhance.com/gemini-prompt-enhancer
 Rewrites a rough idea into a structured prompt for Google Gemini with persona, task, context and format, plus tips, a before/after example and an FAQ.
+
+### Image Prompt Enhancer
+https://www.promhance.com/image-prompt-enhancer
+Turns a short idea into a detailed image prompt. Covers the six parts of an image prompt (subject, setting, composition, light, style, limits), how wording differs for ChatGPT images, Gemini, FLUX and Stable Diffusion with sources and examples, a copy-paste prompt for improving photo quality, and an FAQ.
 
 ### Midjourney Prompt Generator
 https://www.promhance.com/midjourney-prompt-generator
@@ -92,7 +100,7 @@ Published 2026-09-25. A prompt enhancer rewrites a short or vague request into a
 
 ### Best AI Prompt Enhancers and Optimizers in 2026 (Honest Comparison)
 https://www.promhance.com/blog/best-ai-prompt-enhancers-2026
-Published 2026-09-25. Explains three lanes of prompt tools (rewrite, test/optimize, monitor/evaluate), how to choose, and where Promhance fits and does not fit.
+Published 2026-09-25, updated 2026-12-22. Compares seven current prompt tools, lists three that closed in 2026 (PromptPerfect, OpenAI's dashboard prompt optimizer, Anthropic's legacy Workbench), explains how prompt optimization works step by step, and says where Promhance fits and does not fit.
 
 ### What Is Prompt Engineering? The Ultimate Guide (2026)
 https://www.promhance.com/blog/what-is-prompt-engineering

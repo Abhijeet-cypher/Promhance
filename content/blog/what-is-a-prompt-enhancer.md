@@ -85,7 +85,7 @@ Prompt engineering is the broader skill of designing instructions and context fo
 
 ## Try it
 
-You can try a prompt enhancer for free with [Promhance](/). Pick a mode, paste a rough idea, and compare the result with your original. There are also tuned pages for the [ChatGPT prompt enhancer](/chatgpt-prompt-enhancer), the [Claude prompt improver](/claude-prompt-improver) and the [Gemini prompt enhancer](/gemini-prompt-enhancer).
+You can try a prompt enhancer for free with [Promhance](/). Pick a mode, paste a rough idea, and compare the result with your original. If you already have a prompt that needs fixing, use the [prompt improver](/prompt-improver). There are also tuned pages for the [ChatGPT prompt enhancer](/chatgpt-prompt-enhancer), the [Claude prompt improver](/claude-prompt-improver) and the [Gemini prompt enhancer](/gemini-prompt-enhancer).
 
 ## FAQ
 

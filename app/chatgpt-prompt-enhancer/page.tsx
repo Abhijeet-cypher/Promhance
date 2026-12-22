@@ -223,7 +223,7 @@ const FAQS = [
   },
   {
     q: "Does Promhance store or read my prompts?",
-    a: "Your prompt is sent to Google's Gemini API to generate the enhancement. The prompt and result are then saved to your history — on your device via an anonymous ID, or to your account if you sign in — so you can revisit them, and you can delete any entry at any time. Promhance does not sell your prompts or use them to train AI models. See the Privacy Policy for details.",
+    a: "Your prompt is sent to a third-party AI provider (currently DeepSeek) to generate the enhancement. The prompt and result are then saved to your history — on your device via an anonymous ID, or to your account if you sign in — so you can revisit them, and you can delete any entry at any time. Promhance does not sell your prompts or use them to train AI models. See the Privacy Policy for details.",
   },
   {
     q: "Can I use Promhance for professional or commercial work?",

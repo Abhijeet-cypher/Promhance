@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import ViralPromptsClient from "./ViralPromptsClient";
-import { allPrompts, uniqueSections, uniqueTypes } from "@/lib/viral-prompts-data";
+import { allPrompts } from "@/lib/viral-prompts-data";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    SEO METADATA
@@ -86,7 +85,7 @@ function buildStructuredData(prompts: typeof allPrompts) {
       "instagram prompts",
     ].join(", "),
     datePublished: "2026-06-01",
-    dateModified: "2026-06-25",
+    dateModified: "2026-12-22",
     numberOfItems: prompts.length,
   };
 
@@ -158,35 +157,9 @@ export default function ViralPromptsPage() {
         />
       ))}
 
-      {/*
-        Semantic wrapper — gives crawlers a landmark for this collection.
-        The <h1> and <p> below are ALWAYS rendered (server-side, never client-gated)
-        so they appear in the raw HTML that Googlebot indexes.
-      */}
+      {/* Prerendered: the H1, first page of cards and full index are in the served HTML. */}
       <main id="viral-prompts-collection">
-        {/* Invisible but crawlable semantic content */}
-        <div className="sr-only">
-          <h1>Viral AI Prompts Collection — {allPrompts.length}+ Trending Prompts (2025–2026)</h1>
-          <p>
-            Promhance&apos;s curated library of {allPrompts.length} viral AI prompts across{" "}
-            {uniqueSections.length} platforms including Midjourney, ChatGPT, Suno, Sora,
-            Instagram, TikTok, YouTube, LinkedIn and more. Each prompt is tagged by type (
-            {uniqueTypes.join(", ")}) and trend era.
-          </p>
-          {/* Section index for crawlers */}
-          <nav aria-label="Prompt sections">
-            <ul>
-              {uniqueSections.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-
-        {/* All interactive UI is client-side */}
-        <Suspense fallback={null}>
-          <ViralPromptsClient prompts={allPrompts} />
-        </Suspense>
+        <ViralPromptsClient prompts={allPrompts} />
       </main>
 
       <Footer />

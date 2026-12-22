@@ -5,14 +5,6 @@ export const allPrompts: ViralPromptJSON[] = rawData as ViralPromptJSON[];
 
 // ── Derived unique value sets for filter UI ───────────────────────────────────
 
-export const uniqueSections = Array.from(
-  new Set(allPrompts.map((p) => p.section))
-).sort();
-
-export const uniqueTypes = Array.from(
-  new Set(allPrompts.map((p) => p.type).filter(Boolean))
-).sort();
-
 export const uniqueTrendYears = [
   "CURRENT 2025\u20132026",
   "PEAK 2024\u20132025",

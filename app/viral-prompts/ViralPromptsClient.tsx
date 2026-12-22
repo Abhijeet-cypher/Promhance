@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useRef, useId } from "react";
+import { Suspense, memo, useState, useMemo, useCallback, useEffect, useRef, useId } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ViralPromptJSON } from "@/lib/viral-prompts-types";
 import { getEra, normaliseType } from "@/lib/viral-prompts-data";
@@ -312,6 +312,62 @@ function StatsBar({ prompts }: { prompts: ViralPromptJSON[] }) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   FULL INDEX — every prompt, grouped by platform. The grid above only renders
+   one page at a time, so this keeps the whole collection in the served HTML.
+───────────────────────────────────────────────────────────────────────────── */
+
+const PromptIndex = memo(function PromptIndex({ prompts }: { prompts: ViralPromptJSON[] }) {
+  const bySection = new Map<string, ViralPromptJSON[]>();
+  for (const p of prompts) {
+    const list = bySection.get(p.section);
+    if (list) list.push(p);
+    else bySection.set(p.section, [p]);
+  }
+
+  return (
+    <section aria-labelledby="prompt-index" className="max-w-[1480px] mx-auto px-4 sm:px-6 pb-24">
+      <h2 id="prompt-index" className="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-3">
+        Browse all viral prompts by platform
+      </h2>
+      <p className="text-base text-[#a1a1a1] leading-relaxed mb-6 max-w-2xl">
+        The full collection of {prompts.length} prompts. Open a platform to read every prompt in it.
+      </p>
+      <div className="space-y-3">
+        {Array.from(bySection.entries()).map(([section, items]) => (
+          <details key={section} className="rounded-2xl bg-[#111111] border border-[#2a2a2a]">
+            <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-white">
+              <h3 className="inline">{section.replace(/\(.*?\)/g, "").trim()}</h3>{" "}
+              <span className="font-normal text-[#a1a1a1]">({items.length})</span>
+            </summary>
+            <ul className="px-5 pb-5 space-y-4">
+              {items.map((p) => (
+                <li key={p.id} className="text-sm text-[#a1a1a1] leading-relaxed">
+                  {p.style && <strong className="block font-semibold text-[#f5f5f5]">{p.style}</strong>}
+                  {p.prompt_text}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+});
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   URL QUERY (?q=) — isolated in its own Suspense boundary, because
+   useSearchParams() opts everything up to that boundary out of prerendering.
+───────────────────────────────────────────────────────────────────────────── */
+
+function UrlQuery({ onQuery }: { onQuery: (q: string) => void }) {
+  const q = useSearchParams().get("q");
+  useEffect(() => {
+    if (q) onQuery(q);
+  }, [q, onQuery]);
+  return null;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
    MAIN CLIENT COMPONENT
 ───────────────────────────────────────────────────────────────────────────── */
 
@@ -319,11 +375,9 @@ const PER_PAGE = 48;
 
 export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJSON[] }) {
   const searchId = useId();
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
 
   // ── State ──────────────────────────────────────────────────────────────────
-  const [query,      setQuery]      = useState(initialQuery);
+  const [query,      setQuery]      = useState("");
   const [activeType, setActiveType] = useState("All");
   const [activeEra,  setActiveEra]  = useState("All");
   const [activeSec,  setActiveSec]  = useState("All");
@@ -384,6 +438,11 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
   // ── Helpers ────────────────────────────────────────────────────────────────
   const hasFilters = query || activeType !== "All" || activeEra !== "All" || activeSec !== "All";
 
+  const applyUrlQuery = useCallback((q: string) => {
+    setQuery(q);
+    setPage(1);
+  }, []);
+
   const reset = () => {
     setQuery("");
     setActiveType("All");
@@ -402,6 +461,9 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
   ─────────────────────────────────────────────────────────────────────────── */
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
+      <Suspense fallback={null}>
+        <UrlQuery onQuery={applyUrlQuery} />
+      </Suspense>
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section className="relative pt-32 pb-14 px-4 text-center overflow-hidden">
@@ -417,9 +479,9 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
           </span>
 
           <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-white tracking-tight leading-[1.1] mb-5">
-            Viral{" "}
+            Viral AI{" "}
             <span className="bg-gradient-to-br from-blue-400 via-blue-500 to-blue-700 bg-clip-text text-transparent">
-              Prompt
+              Prompts
             </span>{" "}
             Collection
           </h1>
@@ -673,6 +735,8 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
           </div>
         )}
       </div>
+
+      <PromptIndex prompts={prompts} />
     </div>
   );
 }

@@ -17,10 +17,12 @@ Promhance applies proven prompt engineering frameworks (role, context, constrain
 ## Tools
 
 - [Prompt Enhancer](https://www.promhance.com/): The core tool — turn any rough idea into an engineered prompt.
+- [Prompt Improver](https://www.promhance.com/prompt-improver): Rewrites an existing prompt to be clearer and more specific, with a table of common prompt problems, four before/after examples and a copy-paste improvement prompt.
 - [PromAI](https://www.promhance.com/promai): Promhance's built-in AI assistant. Ask questions or test any prompt and see the raw output instantly, without leaving the site.
-- [Claude Prompt Improver](https://www.promhance.com/claude-prompt-improver): Structured prompts tuned for Claude, with XML-style structure tips and a before/after example.
+- [Claude Prompt Improver](https://www.promhance.com/claude-prompt-improver): Structured prompts tuned for Claude, with XML-style structure tips and a before/after example. Includes a free Claude Code skill ([SKILL.md](https://www.promhance.com/skills/prompt-improver/SKILL.md)) that rewrites rough requests using project details.
 - [Gemini Prompt Enhancer](https://www.promhance.com/gemini-prompt-enhancer): Structured prompts for Google Gemini with persona, task, context and format.
 - [ChatGPT Prompt Enhancer](https://www.promhance.com/chatgpt-prompt-enhancer): Prompt optimization tuned for ChatGPT, with techniques and before/after examples.
+- [Image Prompt Enhancer](https://www.promhance.com/image-prompt-enhancer): Turns a short idea into a detailed image prompt, with sourced tips and examples for ChatGPT images, Gemini, FLUX and Stable Diffusion, plus a prompt for improving photo quality.
 - [Midjourney Prompt Generator](https://www.promhance.com/midjourney-prompt-generator): Adds artistic styles, lighting, camera settings, and aspect ratios for AI image prompts.
 - [YouTube Prompt Generator](https://www.promhance.com/youtube-prompt-generator): Generates high-retention scripts, titles, and descriptions.
 - [Pricing](https://www.promhance.com/pricing): Free, Pro ($4.99/month) and Power ($9.99/month) plans. Paid plans are announced and on a waitlist; they are not available yet.
@@ -40,7 +42,7 @@ Promhance applies proven prompt engineering frameworks (role, context, constrain
 - [Agent Skills (SKILL.md) Explained: The Next Step After Prompt Engineering in 2026](https://www.promhance.com/blog/agent-skills-skill-md-guide): What Agent Skills are, how SKILL.md works, skills vs prompts vs MCP, and a copy-paste template.
 - [Why Your Old Prompts Stopped Working (and the Outcome-First Fix for 2026 AI Models)](https://www.promhance.com/blog/why-your-old-prompts-stopped-working): Why 2023-era prompts break on reasoning models, five habits to retire, and a free outcome-first template.
 - [What Is a Prompt Enhancer? How They Work (2026)](https://www.promhance.com/blog/what-is-a-prompt-enhancer): Definition, what enhancers add, when they help and when they don't.
-- [Best AI Prompt Enhancers and Optimizers in 2026](https://www.promhance.com/blog/best-ai-prompt-enhancers-2026): Honest comparison of tool categories and where Promhance fits.
+- [Best AI Prompt Enhancers and Optimizers in 2026](https://www.promhance.com/blog/best-ai-prompt-enhancers-2026): Seven current tools compared, three that closed in 2026 (PromptPerfect, OpenAI's dashboard prompt optimizer, Anthropic's legacy Workbench), and how prompt optimization works.
 - [What Is Prompt Engineering? The Ultimate Guide (2026)](https://www.promhance.com/blog/what-is-prompt-engineering): Definition, frameworks, techniques, and a free roadmap.
 - [Best Prompt Frameworks in 2026: CO-STAR vs RISEN vs RTF vs CRAFT](https://www.promhance.com/blog/prompt-frameworks-compared-2026): Side-by-side comparison of RTF, RACE, CRAFT, CO-STAR, RISEN, and the S.P.A.R.K. Method, what each covers, and when to skip frameworks.
 - [Context Engineering vs. Prompt Engineering (2026 Guide)](https://www.promhance.com/blog/context-engineering-vs-prompt-engineering): What context engineering means for ChatGPT prompts.

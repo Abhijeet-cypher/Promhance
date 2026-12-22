@@ -73,10 +73,16 @@ a.btn-cta:hover {
 }
 .prose table {
   width: 100%;
-  min-width: max-content;
   border-collapse: separate !important;
   border-spacing: 0;
   margin: 0 !important;
+}
+/* Cells wrap; wider tables keep a readable minimum and scroll on small screens. */
+.prose table:has(th:nth-child(3)) {
+  min-width: 36rem;
+}
+.prose table:has(th:nth-child(4)) {
+  min-width: 46rem;
 }
 .prose thead tr {
   background: #161616;

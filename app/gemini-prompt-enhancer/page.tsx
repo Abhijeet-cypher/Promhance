@@ -78,7 +78,7 @@ const config: ModelLandingConfig = {
     },
     {
       q: "Does Promhance save my prompts?",
-      a: "Your prompt is sent to Google's Gemini API to generate the enhanced version. The prompt and result are saved to your history, on your device via an anonymous ID or to your account if you sign in, and you can delete any entry at any time.",
+      a: "Your prompt is sent to a third-party AI provider (currently DeepSeek) to generate the enhanced version. The prompt and result are saved to your history, on your device via an anonymous ID or to your account if you sign in, and you can delete any entry at any time.",
     },
   ],
   related: [

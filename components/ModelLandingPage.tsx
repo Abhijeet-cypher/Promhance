@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import PromptEnhancer from "@/components/PromptEnhancer";
 import RecognitionBadge from "@/components/RecognitionBadge";
@@ -14,6 +15,8 @@ export type ModelLandingConfig = {
   defaultMode?: string;
   tips: { title: string; body: string }[];
   example: { before: string; after: string };
+  /** Optional page-specific section, shown between the example and the FAQ. */
+  extraSection?: ReactNode;
   faqs: { q: string; a: string }[];
   related: { href: string; label: string }[];
 };
@@ -98,6 +101,8 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
               Illustrative example of the structure Promhance produces; exact output varies with your input, mode and intensity.
             </p>
           </section>
+
+          {config.extraSection}
 
           <section>
             <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6 tracking-tight">

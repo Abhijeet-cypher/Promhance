@@ -2,6 +2,7 @@ import PromptEnhancer from "@/components/PromptEnhancer";
 import TrustStrip from "@/components/TrustStrip";
 import RecognitionBadge from "@/components/RecognitionBadge";
 import AICompatibility from "@/components/AICompatibility";
+import Link from "next/link";
 import Footer from "@/components/Footer";
 import { brandify } from "@/components/Brand";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -161,6 +162,13 @@ export default function Home() {
                 </ScrollReveal>
               ))}
             </div>
+            <p className="mt-8 text-center text-base text-[#a1a1a1] leading-relaxed">
+              Already have a prompt that isn&apos;t working? Try the{" "}
+              <Link href="/prompt-improver" className="text-blue-400 hover:text-blue-300 underline underline-offset-4">
+                AI prompt improver
+              </Link>
+              .
+            </p>
           </section>
 
         </div>
