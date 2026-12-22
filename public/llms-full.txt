@@ -42,6 +42,10 @@ Transforms a video concept into prompts that produce high-retention scripts, cat
 
 ## Guides and articles
 
+### Custom GPTs and Gemini Gems Are Gone: How to Rebuild Them as Skills (2027 Guide)
+https://www.promhance.com/blog/rebuild-custom-gpts-gemini-gems-as-skills
+Published 2026-12-21. A guide to rebuilding retired custom GPTs and Gemini Gems as portable skills. Covers retirement timelines, recovery options, reconstructing lost instructions from examples, mapping assistant components to SKILL.md, setup in ChatGPT, Gemini and Claude, skills versus Projects, a copy-paste template, and five regression requests to test the rebuilt skill.
+
 ### Loop Engineering vs Prompt Engineering: What Changes in 2027 (and What Doesn't)
 https://www.promhance.com/blog/loop-engineering-vs-prompt-engineering
 Published 2026-11-23. Loop engineering is the 2026 AI trend replacing manual prompting. See how it differs from prompt engineering and how to write prompts that survive a loop.

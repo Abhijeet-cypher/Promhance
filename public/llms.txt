@@ -28,6 +28,7 @@ Promhance applies proven prompt engineering frameworks (role, context, constrain
 
 ## Guides
 
+- [Custom GPTs Retired: Rebuild Them as Skills (2027)](https://www.promhance.com/blog/rebuild-custom-gpts-gemini-gems-as-skills): Recover old custom GPT and Gemini Gem instructions, rebuild them as portable skills, and test them in ChatGPT, Gemini and Claude. Includes a SKILL.md template and migration checklist.
 - [Loop Engineering vs Prompt Engineering: What Changes in 2027 (and What Doesn't)](https://www.promhance.com/blog/loop-engineering-vs-prompt-engineering): Loop engineering is the 2026 AI trend replacing manual prompting. See how it differs from prompt engineering and how to write prompts that survive a loop.
 - [Prompt Engineer Salary in 2026: What the Data Really Shows (and What It Doesn't)](https://www.promhance.com/blog/prompt-engineer-salary-2026): Prompt engineer salary in 2026: Indeed, Glassdoor and Levels.fyi figures compared, why sources disagree, and how rare the job title really is.
 - [ChatGPT Intelligent UI Prompts: How to Get Interactive Charts, Calculators and Tools from GPT-6](https://www.promhance.com/blog/chatgpt-intelligent-ui-prompts): What ChatGPT's Intelligent UI is (launched with GPT-6 on October 7, 2026), who has it, how to turn visuals on or off, a 5-part formula for interactive prompts, and 10 copy-paste prompts for calculators, planners, quizzes and checklists.
