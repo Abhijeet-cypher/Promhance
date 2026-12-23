@@ -29,6 +29,8 @@ export async function GET(req: Request) {
       tier: ent.tier,
       signedIn: Boolean(userId),
       supporterBenefit: ent.unlimitedUsage,
+      // Admins are ad-free too, so they never click ads on their own site.
+      adFree: admin.admin || ent.unlimitedUsage || ent.tier === "pro" || ent.tier === "power",
       resetsAt: ent.resetsAt,
       enhancements: {
         // Admins bypass the plan limits, like research.

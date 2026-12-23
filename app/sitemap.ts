@@ -80,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/pricing`,
-      lastModified: new Date('2026-11-24'),
+      lastModified: new Date('2026-12-23'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -98,13 +98,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: new Date('2026-09-17'),
+      lastModified: new Date('2026-12-23'),
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: new Date('2026-09-17'),
+      lastModified: new Date('2026-12-23'),
       changeFrequency: 'yearly',
       priority: 0.3,
     },

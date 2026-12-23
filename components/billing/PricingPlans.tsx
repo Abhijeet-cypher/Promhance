@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Clock, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import {
   PENDING_SUBSCRIPTION_KEY,
   useBilling,
@@ -101,12 +101,6 @@ export default function PricingPlans() {
                   <span>{feature}</span>
                 </li>
               ))}
-              {plan.comingSoon?.map((feature) => (
-                <li key={feature} className="flex gap-2.5 text-sm text-[#737373]">
-                  <Clock className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={2} />
-                  <span>{feature} (coming soon)</span>
-                </li>
-              ))}
             </ul>
 
             <PlanAction
@@ -133,7 +127,7 @@ export default function PricingPlans() {
         <Link href="/terms#refund-policy" className="text-blue-400 hover:text-blue-300">
           refund policy
         </Link>
-        . Fair-use limits apply to unlimited features.
+        .
       </p>
     </>
   );

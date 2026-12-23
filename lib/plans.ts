@@ -4,6 +4,8 @@
  * (see PLAN_LIMITS — keep marketing copy and limits in one place).
  */
 
+import { ADS_ENABLED } from "@/lib/ads";
+
 export type PlanId = "free" | "pro" | "power";
 
 /** `anonymous` = visitors who have not signed in. Not a purchasable plan. */
@@ -22,6 +24,8 @@ export type PlanLimits = {
    * enhancement, and it is the most token-hungry feature, so it is capped.
    */
   researchPerMonth: number;
+  /** PromAI chat messages per period (Ask + Test). Counted on their own, not as enhancements. */
+  promaiPerMonth: number;
 };
 
 /**
@@ -29,10 +33,10 @@ export type PlanLimits = {
  * table; the /pricing copy in PLANS below must be kept in step by hand.
  */
 export const PLAN_LIMITS: Record<TierId, PlanLimits> = {
-  anonymous: { enhancementsPerMonth: 10, detailPerMonth: 0, refinePerMonth: 0, researchPerMonth: 3 },
-  free: { enhancementsPerMonth: 30, detailPerMonth: 5, refinePerMonth: 5, researchPerMonth: 5 },
-  pro: { enhancementsPerMonth: 300, detailPerMonth: null, refinePerMonth: 60, researchPerMonth: 15 },
-  power: { enhancementsPerMonth: 1000, detailPerMonth: null, refinePerMonth: 200, researchPerMonth: 60 },
+  anonymous: { enhancementsPerMonth: 10, detailPerMonth: 0, refinePerMonth: 0, researchPerMonth: 3, promaiPerMonth: 20 },
+  free: { enhancementsPerMonth: 30, detailPerMonth: 5, refinePerMonth: 5, researchPerMonth: 5, promaiPerMonth: 100 },
+  pro: { enhancementsPerMonth: 300, detailPerMonth: null, refinePerMonth: 60, researchPerMonth: 15, promaiPerMonth: 1000 },
+  power: { enhancementsPerMonth: 1000, detailPerMonth: null, refinePerMonth: 200, researchPerMonth: 60, promaiPerMonth: 3000 },
 };
 
 /** Anonymous ids are client-generated and resettable, so each IP also gets a monthly ceiling of this multiple. */
@@ -46,9 +50,8 @@ export type Plan = {
   priceMonthly: number;
   priceNote: string;
   audience: string;
+  /** Shipped features only: never list something that is not built yet. */
   features: string[];
-  /** Advertised but not built yet. Shown as such: never sell these as live. */
-  comingSoon?: string[];
   cta: string;
   highlighted?: boolean;
 };
@@ -60,14 +63,16 @@ export const PLANS: Plan[] = [
     tagline: "Acquisition",
     priceMonthly: 0,
     priceNote: "Forever",
-    audience: "Try Promhance on any supported AI platform.",
+    audience: "Everything you need to start writing better prompts",
     features: [
       "30 enhancements/month",
-      "Basic Mode",
-      "Limited Detail Mode (5/month)",
-      "Access to supported AI platforms",
-      "Basic prompt optimization",
-      "Standard processing",
+      "5 Detail Mode (High intensity) runs/month",
+      "5 one-click refinements/month",
+      "5 Deep Research runs/month (beta)",
+      "6 modes: LLM, image, code, marketing, writing and general",
+      "Searchable prompt history with saved versions, synced to your account",
+      "100 PromAI chat messages/month to ask questions and test prompts",
+      "Viral prompts library",
     ],
     cta: "Get started free",
   },
@@ -80,15 +85,14 @@ export const PLANS: Plan[] = [
     priceNote: "/ month",
     audience: "For students, developers and everyday AI users",
     features: [
+      "Everything in Free",
+      ...(ADS_ENABLED ? ["No ads"] : []),
       "300 enhancements/month",
-      "Unlimited Basic Mode, subject to fair-use limits",
-      "Full Detail Mode",
-      "60 refinements/month",
+      "Full Detail Mode: use it for any of your enhancements",
+      "60 one-click refinements/month",
       "15 Deep Research runs/month (beta)",
-      "Save prompt history",
-      "Access to new Pro features",
+      "1,000 PromAI chat messages/month",
     ],
-    comingSoon: ["Custom prompt preferences", "Prompt templates", "Faster processing"],
     cta: "Join the Pro waitlist",
     highlighted: true,
   },
@@ -100,19 +104,11 @@ export const PLANS: Plan[] = [
     priceNote: "/ month",
     audience: "For developers, freelancers, creators and heavy AI users",
     features: [
-      "1,000 enhancements/month",
       "Everything in Pro",
-      "200 refinements/month",
+      "1,000 enhancements/month",
+      "200 one-click refinements/month",
       "60 Deep Research runs/month (beta)",
-      "Early access to experimental features",
-    ],
-    comingSoon: [
-      "Advanced customization",
-      "Multiple prompt variations",
-      "Model-specific optimization",
-      "Personal prompt library",
-      "Export and organize prompts",
-      "Priority processing",
+      "3,000 PromAI chat messages/month",
     ],
     cta: "Join the Power waitlist",
   },

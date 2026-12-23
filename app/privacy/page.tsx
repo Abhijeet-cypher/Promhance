@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "November 24, 2026";
+const LAST_UPDATED = "December 23, 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -147,8 +147,8 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Usage Counters and Limits</strong>: To apply the monthly
               usage limits of each plan, we keep running counts of how many
-              enhancements, refinements, and Deep Research runs are used in a
-              period. For signed-in users the count is tied to your account; for
+              enhancements, refinements, Deep Research runs, and PromAI messages
+              are used in a period. For signed-in users the count is tied to your account; for
               visitors who are not signed in it is tied to the anonymous device
               identifier and, to prevent abuse, to your IP address. These
               counters contain numbers only, not the content of your prompts.
@@ -162,8 +162,51 @@ export default function PrivacyPolicyPage() {
               similar technologies to maintain sessions, remember preferences, and
               analyze usage (for example, through Google Analytics and Vercel
               Analytics on our live website). You can control cookies through
-              your browser settings.
+              your browser settings. Advertising cookies are described in
+              Section 1.4.
             </li>
+          </ul>
+
+          <h3 id="advertising">1.4 Advertising</h3>
+          <p>
+            To keep the free tier free, we may show ads from Google AdSense to
+            visitors and Free plan users. Pro and Power subscribers do not see
+            ads. Where ads are shown:
+          </p>
+          <ul>
+            <li>
+              Third-party vendors, including Google, use cookies and similar
+              technologies to serve ads based on your prior visits to this
+              website or other websites.
+            </li>
+            <li>
+              Google&apos;s use of advertising cookies enables it and its partners
+              to serve ads to you based on your visits to this and other sites,
+              and to measure how ads perform. This involves data such as your IP
+              address, cookie or device identifiers, and the page you are viewing.
+              See{" "}
+              <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">
+                how Google uses information from sites that use its services
+              </a>
+              .
+            </li>
+            <li>
+              You can turn off personalized ads in{" "}
+              <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">
+                Google Ads Settings
+              </a>
+              , or opt out of some other vendors&apos; personalized ads at{" "}
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">
+                aboutads.info
+              </a>
+              .
+            </li>
+            <li>
+              Where the law requires it, including in the European Economic Area,
+              the UK, and Switzerland, you are asked for your consent before
+              personalized ads are shown.
+            </li>
+            <li>We do not give your prompts to advertisers.</li>
           </ul>
 
           <h2>2. How We Use Your Information</h2>
@@ -227,8 +270,12 @@ export default function PrivacyPolicyPage() {
 
           <h2>4. Data Sharing and Disclosure</h2>
           <p>
-            We do not sell your personal data or your prompts. We may share
-            information only in the following circumstances:
+            We do not sell your prompts, and we do not sell your personal data for
+            money. Some privacy laws treat sharing data for personalized
+            advertising as a &ldquo;sale&rdquo; or &ldquo;sharing&rdquo;; the{" "}
+            <a href="#advertising">Advertising section</a> explains what is
+            involved and how to opt out. We may share information only in the
+            following circumstances:
           </p>
           <ul>
             <li>
@@ -237,6 +284,11 @@ export default function PrivacyPolicyPage() {
               tools, underlying AI/LLM providers, and, once paid plans are
               available, our payment processor), under confidentiality
               obligations.
+            </li>
+            <li>
+              <strong>Advertising Partners</strong>: With Google and its
+              advertising partners, when ads are shown to you, as described in
+              the <a href="#advertising">Advertising section</a>.
             </li>
             <li>
               <strong>Legal Requirements</strong>: If required by law, regulation,
@@ -364,7 +416,7 @@ export default function PrivacyPolicyPage() {
             url: "https://www.promhance.com/privacy",
             description:
               "How Promhance collects, uses, stores, and protects your information and prompts.",
-            dateModified: "2026-11-24",
+            dateModified: "2026-12-23",
           }),
         }}
       />

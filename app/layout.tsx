@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import { ADSENSE_CLIENT } from "@/lib/ads";
 
 /** True for `next build` / `next start` and deployments; false for `npm run dev`. */
 const isProduction = process.env.NODE_ENV === "production";
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
       ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
       : undefined,
   },
+  // Proves site ownership to AdSense. Loads nothing and shows no ads.
+  other: ADSENSE_CLIENT ? { "google-adsense-account": ADSENSE_CLIENT } : undefined,
   authors: [{ name: "Promhance" }],
   creator: "Promhance",
   alternates: {

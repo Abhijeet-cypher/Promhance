@@ -9,6 +9,9 @@ import { Calendar, User, ArrowLeft, Zap } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
 import Footer from "@/components/Footer";
+import AdSlot from "@/components/ads/AdSlot";
+import { adSlotId } from "@/lib/ads";
+import rehypeMidArticleAd from "@/lib/rehype-mid-article-ad";
 
 export const dynamicParams = false;
 
@@ -251,8 +254,11 @@ export default async function BlogPostPage({ params }: Props) {
         >
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeSlug]}
+            rehypePlugins={
+              adSlotId("blogMiddle") ? [rehypeSlug, rehypeMidArticleAd] : [rehypeSlug]
+            }
             components={{
+              aside: () => <AdSlot placement="blogMiddle" className="my-12" />,
               table: ({ node, ...props }) => {
                 void node;
                 return (
@@ -266,6 +272,8 @@ export default async function BlogPostPage({ params }: Props) {
             {post.content}
           </ReactMarkdown>
         </div>
+
+        <AdSlot placement="blogEnd" className="mt-16" />
 
         {/* ─── CTA Banner ─── */}
         <div className="mt-16 rounded-2xl border border-[#2a2a2a] bg-gradient-to-br from-[#111111] via-[#0f1724] to-[#111111] p-8 sm:p-10 text-center shadow-xl relative overflow-hidden">

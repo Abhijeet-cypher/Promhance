@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import type { ModelMessage } from "ai";
 import { generateCompletionStream, isConfigured } from "@/lib/ai";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { reserveQuota, type Reservation } from "@/lib/quota";
+import { parseAnonId, resolveUserId } from "@/lib/supabase/identity";
 import { preflight, withCors } from "@/lib/cors";
 
 export const runtime = "nodejs";
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
 }
 
 async function handlePost(req: Request) {
+  let reservation: Reservation | null = null;
   try {
     const limited = await enforceRateLimit(req, "promai", 20, 300);
     if (limited) return limited;
@@ -86,6 +89,16 @@ async function handlePost(req: Request) {
       { role: "user", content: trimmed },
     ];
 
+    // Reserved after validation so rejected requests cost nothing.
+    const quota = await reserveQuota(req, {
+      userId: await resolveUserId(),
+      anonId: parseAnonId(body.anonId),
+      kind: "promai",
+    });
+    if (!quota.ok) return quota.response;
+    const held = quota.reservation;
+    reservation = held;
+
     // "test" mode runs the prompt as-is (no assistant persona) so the user
     // sees the raw model output. "answer" mode is a helpful assistant.
     const stream = await generateCompletionStream({
@@ -99,12 +112,17 @@ async function handlePost(req: Request) {
     const encoder = new TextEncoder();
     const readable = new ReadableStream<Uint8Array>({
       async start(controller) {
+        let answered = false;
         try {
           for await (const text of stream) {
-            if (text) controller.enqueue(encoder.encode(text));
+            if (!text) continue;
+            answered = true;
+            controller.enqueue(encoder.encode(text));
           }
         } catch (err) {
           console.error("PromAI stream error:", err);
+          // Nothing reached the user: give the message back.
+          if (!answered && !req.signal.aborted) await held.release();
           try {
             controller.enqueue(
               encoder.encode(
@@ -132,6 +150,7 @@ async function handlePost(req: Request) {
       },
     });
   } catch (error) {
+    await reservation?.release();
     console.error("PromAI Error:", error);
     return NextResponse.json(
       { error: "An error occurred while generating a response." },

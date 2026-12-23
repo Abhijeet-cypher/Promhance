@@ -12,8 +12,16 @@ import { getAdmin } from "@/lib/admin";
  * 'refine' — quick-action refinement (its own bucket)
  * 'research' — Deep Research run (its own bucket; the same request also reserves
  *             a 'basic'/'detail' unit for the enhancement itself)
+ * 'promai' — PromAI chat message (its own counter row, see PROMAI_PREFIX)
  */
-export type QuotaKind = "basic" | "detail" | "refine" | "research";
+export type QuotaKind = "basic" | "detail" | "refine" | "research" | "promai";
+
+/**
+ * PromAI messages use the `total` counter of a separate owner row, e.g.
+ * "promai:u:<id>", so they never touch the enhancement allowance and need no
+ * extra database column.
+ */
+const PROMAI_PREFIX = "promai:";
 
 export type Reservation = {
   /** Gives the reserved unit back (model failed). Idempotent, never throws. */
@@ -56,6 +64,10 @@ function deny(
         : anon
           ? `You've used all ${limit} free Deep Research runs this month (beta). Sign in for a free account to get more. Resets ${reset}.`
           : `You've used all ${limit} Deep Research runs this month (beta). Resets ${reset}.`;
+  } else if (kind === "promai") {
+    message = anon
+      ? `You've used all ${limit} free PromAI messages this month. Sign in for a free account to get more. Resets ${reset}.`
+      : `You've used all ${limit} PromAI messages on the ${TIER_LABEL[ent.tier]} plan this month. Resets ${reset}.`;
   } else if (code === "upgrade_required") {
     message = anon
       ? `${kind === "refine" ? "Refinements" : "Detail Mode"} need a free account. Sign in to unlock it.`
@@ -129,13 +141,18 @@ export async function reserveQuota(
     return { ok: false, response: deny(ent, "upgrade_required", kind, 0, 0) };
   }
 
-  const buckets: Bucket[] = [{ ownerKey: idKey, totalLimit: limits.enhancementsPerMonth }];
+  const promai = kind === "promai";
+  const prefix = promai ? PROMAI_PREFIX : "";
+  const rpcKind = promai ? "basic" : kind;
+  const totalLimit = promai ? limits.promaiPerMonth : limits.enhancementsPerMonth;
+
+  const buckets: Bucket[] = [{ ownerKey: prefix + idKey, totalLimit }];
   // A reset anon id must not reset the quota: also cap per IP. Skip when the
   // primary key is already the IP.
   if (!userId && anonId && kind !== "refine") {
     buckets.push({
-      ownerKey: `ip:${ip}`,
-      totalLimit: limits.enhancementsPerMonth * ANON_IP_MULTIPLIER,
+      ownerKey: `${prefix}ip:${ip}`,
+      totalLimit: totalLimit * ANON_IP_MULTIPLIER,
     });
   }
 
@@ -143,7 +160,7 @@ export async function reserveQuota(
   const refundAll = async () => {
     await Promise.all(
       taken.splice(0).map((b) =>
-        rpc("refund_quota", { p_owner: b.ownerKey, p_period: ent.period, p_kind: kind })
+        rpc("refund_quota", { p_owner: b.ownerKey, p_period: ent.period, p_kind: rpcKind })
       )
     );
   };
@@ -152,7 +169,7 @@ export async function reserveQuota(
     const result = await rpc<ConsumeResult>("consume_quota", {
       p_owner: bucket.ownerKey,
       p_period: ent.period,
-      p_kind: kind,
+      p_kind: rpcKind,
       p_total_limit: bucket.totalLimit,
       p_detail_limit: limits.detailPerMonth,
       p_refine_limit: limits.refinePerMonth,

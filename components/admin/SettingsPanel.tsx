@@ -123,6 +123,7 @@ export default function SettingsPanel() {
                 <th className="py-2 pr-4 font-semibold">Detail</th>
                 <th className="py-2 pr-4 font-semibold">Refinements</th>
                 <th className="py-2 pr-4 font-semibold">Research</th>
+                <th className="py-2 pr-4 font-semibold">PromAI</th>
               </tr>
             </thead>
             <tbody className="text-[#d4d4d4]">
@@ -139,6 +140,7 @@ export default function SettingsPanel() {
                     <td className="py-2 pr-4">
                       {l.researchPerMonth === 0 ? "—" : `${l.researchPerMonth}/mo`}
                     </td>
+                    <td className="py-2 pr-4">{l.promaiPerMonth}/mo</td>
                   </tr>
                 );
               })}

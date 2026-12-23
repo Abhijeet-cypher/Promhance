@@ -4,6 +4,7 @@ import { Suspense, memo, useState, useMemo, useCallback, useEffect, useRef, useI
 import { useSearchParams } from "next/navigation";
 import type { ViralPromptJSON } from "@/lib/viral-prompts-types";
 import { getEra, normaliseType } from "@/lib/viral-prompts-data";
+import AdSlot from "@/components/ads/AdSlot";
 import {
   Search, Copy, Check, X, SlidersHorizontal,
   ChevronDown, Sparkles, Zap, Flame, Clock,
@@ -372,6 +373,8 @@ function UrlQuery({ onQuery }: { onQuery: (q: string) => void }) {
 ───────────────────────────────────────────────────────────────────────────── */
 
 const PER_PAGE = 48;
+/** Divisible by 1–4 columns, so the ad row never leaves a gap in the grid. */
+const CARDS_BEFORE_AD = 12;
 
 export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJSON[] }) {
   const searchId = useId();
@@ -713,8 +716,13 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
         {/* ── Flat grid view ── */}
         {!grouped && filtered.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {paginated.map((p, i) => (
+            {paginated.slice(0, CARDS_BEFORE_AD).map((p, i) => (
               <PromptCard key={p.id} prompt={p} query={query} index={i} />
+            ))}
+            {/* Outside the lists, so searching or filtering never reloads the ad. */}
+            <AdSlot placement="viralPrompts" className="col-span-full my-4" />
+            {paginated.slice(CARDS_BEFORE_AD).map((p, i) => (
+              <PromptCard key={p.id} prompt={p} query={query} index={i + CARDS_BEFORE_AD} />
             ))}
           </div>
         )}

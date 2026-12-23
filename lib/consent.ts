@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js";
  * Keep it equal to the "Last Updated" date on /terms and /privacy. Bumping it
  * asks everyone to agree again before their next enhancement.
  */
-export const TERMS_VERSION = "2026-11-24";
+export const TERMS_VERSION = "2026-12-23";
 
 /**
  * Where an agreement was given (stored with the record):

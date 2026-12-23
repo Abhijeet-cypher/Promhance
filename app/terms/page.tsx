@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LAST_UPDATED = "November 24, 2026";
+const LAST_UPDATED = "December 23, 2026";
 
 export default function TermsOfServicePage() {
   return (
@@ -163,8 +163,8 @@ export default function TermsOfServicePage() {
               and, with a free account, {PLAN_LIMITS.free.enhancementsPerMonth}.
               Pro includes {PLAN_LIMITS.pro.enhancementsPerMonth.toLocaleString("en-US")} and
               Power {PLAN_LIMITS.power.enhancementsPerMonth.toLocaleString("en-US")}.
-              Higher-detail runs, refinements, and Deep Research have their own
-              monthly allowances, which we may show on our{" "}
+              Higher-detail runs, refinements, Deep Research, and PromAI messages
+              have their own monthly allowances, which we may show on our{" "}
               <Link href="/pricing">pricing page</Link> or in the app.
             </li>
             <li>
@@ -178,6 +178,11 @@ export default function TermsOfServicePage() {
               plan&apos;s monthly enhancement allowance and fair use. We may
               throttle or restrict usage that is excessive, automated, or that
               harms the Service for others.
+            </li>
+            <li>
+              <strong>Advertising</strong>: We may show third-party ads to
+              visitors and Free plan users. Pro and Power plans do not include
+              ads. See our <Link href="/privacy#advertising">Privacy Policy</Link>.
             </li>
             <li>
               <strong>Changes</strong>: We may change plan features and limits
@@ -533,7 +538,7 @@ export default function TermsOfServicePage() {
             url: "https://www.promhance.com/terms",
             description:
               "The terms and conditions for using Promhance, including plans, usage limits, billing and refunds.",
-            dateModified: "2026-11-24",
+            dateModified: "2026-12-23",
           }),
         }}
       />

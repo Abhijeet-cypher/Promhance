@@ -40,7 +40,7 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
   - `app/api/enhance/route.ts` — initial enhanсement. Single **non-streaming** model call (Vercel AI SDK + DeepSeek, primary model `deepseek-flash` via `AI_MODEL`, with a fallback chain in `lib/ai.ts`). Persists the prompt and its v1 version.
   - `app/api/prompts/route.ts` — GET history / single prompt (with versions), DELETE.
   - `app/api/prompts/refine/route.ts` — applies a quick-action refinement to a prompt, stores the next version.
-  - `app/api/promai/route.ts` — PromAI chat. **Streaming** `text/plain` response (answer mode = assistant persona; test mode = run the prompt as-is). Ephemeral, no persistence. Uses `lib/ai.ts`.
+  - `app/api/promai/route.ts` — PromAI chat. **Streaming** `text/plain` response (answer mode = assistant persona; test mode = run the prompt as-is). Ephemeral, no persistence. Uses `lib/ai.ts`. Monthly cap per tier (`promaiPerMonth` in `lib/plans.ts`), active when plan limits are on.
   - `app/api/feedback/route.ts`, `app/api/auth/claim/route.ts` — feedback + anonymous-history claiming after sign-in.
   - Note: `README.md` is stale and claims `gemini-2.5-flash` + streaming.
 - `lib/ai.ts` — shared LLM layer built on the Vercel AI SDK (`ai` + `@ai-sdk/deepseek`): `generateCompletion()` / `generateCompletionStream()` with a model fallback chain (`AI_MODEL`), `isConfigured()`, and DeepSeek thinking disabled by default. Provider/model swaps are localized here.
@@ -63,7 +63,13 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 - `lib/paypal.ts` (REST client), `lib/billing-state.ts` (pure access rules), `lib/billing.ts` (`syncSubscription`, the **only** writer of `subscriptions`). Routes in `app/api/billing/`.
 - Never grant access from a client redirect or a webhook body: always re-read from PayPal. No access until PayPal reports a payment.
 - Rows are tagged with `environment`; sandbox rows never unlock live. Production (`APP_ENV=production` on Cloudflare, `VERCEL_ENV=production` on Vercel) refuses sandbox keys.
-- Features not built yet go in `comingSoon` in `lib/plans.ts`, not `features`.
+- `features` in `lib/plans.ts` lists shipped features only; do not advertise unbuilt ones on `/pricing`.
+
+## Ads (Google AdSense)
+
+- Setup and go-live steps: `docs/adsense-setup.md`. Off unless `NEXT_PUBLIC_ADS_ENABLED=true`; every `NEXT_PUBLIC_ADSENSE_*` value is a build variable (public ids).
+- Add ads only through `components/ads/AdSlot.tsx` with a placement from `lib/ads.ts`. It hides them from Pro, Power, gifted supporters and admins (`adFree` in `/api/usage`) and never loads the ad script for them. Never add the AdSense script to `app/layout.tsx` or use Auto ads.
+- No ads in the enhancer, PromAI, login, checkout, pricing, profile, admin or legal pages. Never remount or refresh a slot automatically.
 
 ## Admin dashboard & profile
 

@@ -10,6 +10,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { Brand } from "@/components/Brand";
+import { getAnonId } from "@/lib/anon-id";
 import {
   Bot,
   Sparkles,
@@ -231,7 +232,7 @@ export default function PromaiChat() {
       const res = await fetch("/api/promai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, mode, history }),
+        body: JSON.stringify({ message: text, mode, history, anonId: getAnonId() }),
         signal: controller.signal,
       });
 
