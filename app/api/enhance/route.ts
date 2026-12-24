@@ -13,6 +13,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { parseAnonId, resolveUserId } from "@/lib/supabase/identity";
 import {
   buildEnhanceSystemInstruction,
+  buildGenerateSystemInstruction,
   INTENSITY_INSTRUCTIONS,
   MODE_SYSTEM_INSTRUCTIONS,
 } from "@/lib/prompt-modes";
@@ -61,6 +62,9 @@ async function handlePost(req: Request) {
       typeof body.intensity === "string" && Object.hasOwn(INTENSITY_INSTRUCTIONS, body.intensity)
         ? body.intensity
         : "medium";
+    // The Prompt Generator writes a new prompt from a goal; the default task
+    // improves a prompt or idea the user already has.
+    const task: PromptTask = body.task === "generate" ? "generate" : "enhance";
     const anonId = parseAnonId(body.anonId);
 
     if (!prompt) {
@@ -92,6 +96,7 @@ async function handlePost(req: Request) {
       });
       if (!run.ok) return run.response;
       return streamEnhance({
+        task,
         prompt,
         mode,
         intensity,
@@ -105,7 +110,7 @@ async function handlePost(req: Request) {
     // Identical requests already in flight (double click, client retry, two
     // extension instances) share one model call, one DB row and one unit of
     // quota: only the request that starts the job reserves.
-    const key = `${anonId ?? ""}|${mode}|${intensity}|${wantResearch ? "r" : "-"}|${prompt}`;
+    const key = `${anonId ?? ""}|${task}|${mode}|${intensity}|${wantResearch ? "r" : "-"}|${prompt}`;
     let job = inFlight.get(key);
     if (!job) {
       const run = await prepareRun(req, {
@@ -118,6 +123,7 @@ async function handlePost(req: Request) {
       });
       if (!run.ok) return run.response;
       job = runEnhance({
+        task,
         prompt,
         mode,
         intensity,
@@ -158,7 +164,10 @@ type EnhanceResult = {
   researchFailed: boolean;
 };
 
+type PromptTask = "enhance" | "generate";
+
 type EnhanceArgs = {
+  task: PromptTask;
   prompt: string;
   mode: string;
   intensity: string;
@@ -240,14 +249,20 @@ async function prepareRun(
   };
 }
 
-function buildEnhanceParams({ prompt, mode, intensity, research }: EnhanceArgs): CompletionParams {
+function buildEnhanceParams({ task, prompt, mode, intensity, research }: EnhanceArgs): CompletionParams {
   const messages: ModelMessage[] = [
     {
       role: "user",
-      content: `Enhance this idea into a master-level prompt:\n\n${prompt}`,
+      content:
+        task === "generate"
+          ? `Write a prompt for this goal:\n\n${prompt}`
+          : `Enhance this idea into a master-level prompt:\n\n${prompt}`,
     },
   ];
-  const system = buildEnhanceSystemInstruction(mode, intensity);
+  const system =
+    task === "generate"
+      ? buildGenerateSystemInstruction(mode)
+      : buildEnhanceSystemInstruction(mode, intensity);
   return {
     instructions: research ? `${system}\n\n${buildResearchContext(research)}` : system,
     messages,

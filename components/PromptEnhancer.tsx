@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import {
@@ -29,6 +29,10 @@ import {
   TrendingUp,
   Bug,
   ListOrdered,
+  MessageCircleQuestion,
+  Quote,
+  Brush,
+  Laugh,
   Play,
   Telescope,
   LogIn,
@@ -43,6 +47,11 @@ import LimitReachedModal, { type LimitInfo } from "@/components/LimitReachedModa
 import { useAuth } from "@/components/AuthProvider";
 import { getAnonId } from "@/lib/anon-id";
 import { getQuickActions, type QuickAction } from "@/lib/quick-actions";
+import PromptBlanks from "@/components/PromptBlanks";
+import { fillBlanks, findBlanks, type BlankValues } from "@/lib/prompt-blanks";
+import rehypePromptBlanks from "@/lib/rehype-prompt-blanks";
+import { LOAD_IDEA_EVENT, type Idea } from "@/lib/load-idea";
+import { saveTestPrompt } from "@/lib/test-prompt";
 
 const QUICK_ACTION_ICONS: Record<string, LucideIcon> = {
   more_detail: Maximize2,
@@ -56,6 +65,14 @@ const QUICK_ACTION_ICONS: Record<string, LucideIcon> = {
   more_persuasive: TrendingUp,
   edge_cases: Bug,
   step_by_step: ListOrdered,
+  ask_first: MessageCircleQuestion,
+  add_example: Quote,
+  illustration: Brush,
+  funnier: Laugh,
+  friendlier_result: Coffee,
+  formal_result: Briefcase,
+  core_only: Feather,
+  key_edge_cases: Bug,
 };
 
 type PromptVersion = {
@@ -114,6 +131,39 @@ const PLACEHOLDERS = [
   "Write a product description for a noise-cancelling smartwatch",
 ];
 
+const GENERATOR_PLACEHOLDERS = [
+  "I need to email customers about a price increase",
+  "Plan a week of dinners my kids will actually eat",
+  "Help me prepare for a job interview at a small company",
+  "Make a poster for our school's spring fair",
+];
+
+/** Wording for the two versions of the tool. */
+const COPY = {
+  enhance: {
+    inputLabel: "Your Prompt",
+    generalDesc: "All-purpose enhancement",
+    button: "Enhance Prompt",
+    busyButton: "Enhancing…",
+    busy: "Enhancing your prompt…",
+    consent: "By enhancing",
+    outputTitle: "Enhanced Prompt",
+    empty: "Enter your rough idea, pick a mode and depth, then hit",
+    error: "An error occurred while enhancing the prompt.",
+  },
+  generate: {
+    inputLabel: "What do you want AI to help with?",
+    generalDesc: "Anything else",
+    button: "Generate Prompt",
+    busyButton: "Generating…",
+    busy: "Writing your prompt…",
+    consent: "By generating",
+    outputTitle: "Your New Prompt",
+    empty: "Say what you want to get done, pick a type, then hit",
+    error: "Something went wrong while writing your prompt. Please try again.",
+  },
+};
+
 function estimateTokens(text: string) {
   return Math.round(text.trim().split(/\s+/).filter(Boolean).length * 1.33);
 }
@@ -124,7 +174,18 @@ const trackEvent = (eventName: string, eventParams?: Record<string, unknown>) =>
   }
 };
 
-export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { defaultMode?: string }) {
+export default function PromptEnhancer({
+  defaultMode = "LLM Prompt",
+  task = "enhance",
+}: {
+  defaultMode?: string;
+  /** "generate" writes a new prompt from a goal, without depth or research settings. */
+  task?: "enhance" | "generate";
+}) {
+  const copy = COPY[task];
+  const placeholders = task === "generate" ? GENERATOR_PLACEHOLDERS : PLACEHOLDERS;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -158,6 +219,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
   const [access, setAccess] = useState<ResearchAccess | null>(null);
   const [enhancementUsage, setEnhancementUsage] = useState<EnhancementUsage | null>(null);
   const [supporterBenefit, setSupporterBenefit] = useState(false);
+  const [refineAllowed, setRefineAllowed] = useState<boolean | null>(null);
   const [researchNotes, setResearchNotes] = useState<ResearchNotes | null>(null);
   const [researchNotice, setResearchNotice] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -170,6 +232,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
       if (!res.ok) return;
       const data = await res.json();
       setSupporterBenefit(data?.supporterBenefit === true);
+      if (typeof data?.refine?.allowed === "boolean") setRefineAllowed(data.refine.allowed);
       if (data?.research) setAccess(data.research as ResearchAccess);
       if (data?.enhancements) setEnhancementUsage(data.enhancements as EnhancementUsage);
     } catch {
@@ -204,16 +267,50 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
   };
 
   const activeVersionObj = versions.find((v) => v.version_number === activeVersion) ?? null;
-  const output = activeVersionObj?.text ?? "";
-  const quickActions = getQuickActions(outputMode);
+  const rawOutput = activeVersionObj?.text ?? "";
+  // What people typed for each blank. It survives refinements, stays in the
+  // browser, and is part of `output`, so every way out of here includes it.
+  const [blankValues, setBlankValues] = useState<BlankValues>({});
+  const [copiedWithBlanks, setCopiedWithBlanks] = useState(false);
+  const blanks = useMemo(() => findBlanks(rawOutput), [rawOutput]);
+  const missingBlanks = blanks.filter((b) => !blankValues[b.key]?.trim());
+  const missingCount = missingBlanks.length;
+  const output = useMemo(() => fillBlanks(rawOutput, blankValues), [rawOutput, blankValues]);
+  const [blanksOpen, setBlanksOpen] = useState(true);
+  const [hadMissing, setHadMissing] = useState(false);
+  // Open the inputs again whenever a new blank turns up, such as after a refinement.
+  if (hadMissing !== missingCount > 0) {
+    setHadMissing(missingCount > 0);
+    if (missingCount > 0) setBlanksOpen(true);
+  }
+
+  const quickActions = getQuickActions(outputMode, task);
+  // In the generator, filling in the details comes first. Refining waits until
+  // the inputs are folded away, so nothing moves while someone is typing.
+  const showRefine = task !== "generate" || blanks.length === 0 || !blanksOpen;
+  const refineLocked = task === "generate" && !user && refineAllowed === false;
 
   useEffect(() => {
     const mountTimer = setTimeout(() => setIsMounted(true), 0);
-    const id = setInterval(() => setPlaceholderIdx(p => (p + 1) % PLACEHOLDERS.length), 4000);
+    const id = setInterval(() => setPlaceholderIdx(p => p + 1), 4000);
     return () => {
       clearTimeout(mountTimer);
       clearInterval(id);
     };
+  }, []);
+
+  // Example cards on the page fill in the tool and select the matching type.
+  useEffect(() => {
+    const onLoadIdea = (event: Event) => {
+      const { prompt, mode: ideaMode } = (event as CustomEvent<Idea>).detail;
+      setInput(prompt);
+      setMode(ideaMode);
+      rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      inputRef.current?.focus({ preventScroll: true });
+      trackEvent("example_used", { mode: ideaMode });
+    };
+    window.addEventListener(LOAD_IDEA_EVENT, onLoadIdea);
+    return () => window.removeEventListener(LOAD_IDEA_EVENT, onLoadIdea);
   }, []);
 
   // Preload a historical prompt when arriving from /history (?prompt=<id>).
@@ -295,7 +392,9 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
         el.remove();
       }
       setIsCopied(true);
+      setCopiedWithBlanks(missingCount > 0);
       trackEvent("copy_prompt", {
+        blanks_left: missingCount,
         mode,
         intensity,
         output_length: output.length,
@@ -326,7 +425,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
     } catch (err) {
       console.error("Copy failed:", err);
     }
-  }, [output, mode, intensity, promptId, user, authLoading]);
+  }, [output, missingCount, mode, intensity, promptId, user, authLoading]);
 
   const enhanceInFlight = useRef(false);
 
@@ -343,7 +442,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
     if (enhanceInFlight.current) return;
     enhanceInFlight.current = true;
 
-    trackEvent("enhance_prompt", {
+    trackEvent(task === "generate" ? "generate_prompt" : "enhance_prompt", {
       mode,
       intensity,
       prompt_length: input.length,
@@ -365,6 +464,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
       const res = await fetch("/api/enhance", {
         method: "POST",
         body: JSON.stringify({
+          task,
           prompt: input,
           mode,
           intensity,
@@ -386,6 +486,10 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
 
       setVersions([]);
       setActiveVersion(1);
+      setCopiedWithBlanks(false);
+      // A retry usually asks for the same details, so keep what was typed.
+      if (!regen) setBlankValues({});
+      setBlanksOpen(true);
       setOutputMode(mode);
       setPromptId(null);
       setFeedback(null);
@@ -490,7 +594,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
             version_number: 1,
             text: isLimit
               ? (err as Error).message
-              : "An error occurred while enhancing the prompt.",
+              : COPY[task].error,
             action: "base",
             action_label: null,
           },
@@ -505,7 +609,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
       // Keep the "n left" counter in sync after a run (research or not).
       void refreshAccess();
     }
-  }, [input, mode, intensity, researchOn, refreshAccess, isAccepted, accept]);
+  }, [task, input, mode, intensity, researchOn, refreshAccess, isAccepted, accept]);
 
   const refinePrompt = useCallback(async (action: QuickAction) => {
     if (!promptId) {
@@ -611,7 +715,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
   if (!isMounted) return null;
 
   return (
-    <div className="w-full flex flex-col lg:flex-row gap-5 sm:gap-6 items-stretch justify-center lg:min-h-[700px]">
+    <div ref={rootRef} className="scroll-mt-28 w-full flex flex-col lg:flex-row gap-5 sm:gap-6 items-stretch justify-center lg:min-h-[700px]">
 
 
       {/* ══════════════ INPUT PANEL ══════════════ */}
@@ -650,7 +754,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                       </span>
                     </div>
                     <p className={`text-xs leading-tight transition-colors ${active ? "text-blue-400/70" : "text-[#525252]"}`}>
-                      {desc}
+                      {id === "General" ? copy.generalDesc : desc}
                     </p>
                   </button>
                 );
@@ -658,6 +762,8 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
             </div>
           </div>
 
+          {/* The generator keeps to one choice: no depth or research settings. */}
+          {task === "enhance" && (<>
           {/* ── Section: Enhancement Depth ── */}
           <div className="px-5 sm:px-6 py-4 border-b border-[#1f1f1f]">
             <div className="flex items-center justify-between mb-2.5">
@@ -738,10 +844,16 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
             )}
           </div>
 
+          </>)}
+
           {/* ── Section: Your Prompt ── */}
           <div className="flex flex-col flex-grow p-5 sm:p-6 gap-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">Your Prompt</p>
+              {task === "generate" ? (
+                <label htmlFor="prompt-input" className="text-sm font-semibold text-white">{copy.inputLabel}</label>
+              ) : (
+                <label htmlFor="prompt-input" className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">{copy.inputLabel}</label>
+              )}
               <span className={`text-[10px] tabular-nums transition-colors ${
                 isOverLimit ? "text-red-400" : charsLeft < 200 ? "text-amber-400/80" : "text-[#525252]"
               }`}>
@@ -751,8 +863,10 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
 
             <div className="relative flex-grow min-h-[180px]">
               <textarea
+                id="prompt-input"
+                ref={inputRef}
                 className="w-full h-full bg-[#0a0a0a] border border-[#2a2a2a] text-[#f5f5f5] rounded-xl p-4 pb-8 focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a] resize-none font-sans text-sm leading-relaxed"
-                placeholder={PLACEHOLDERS[placeholderIdx]}
+                placeholder={placeholders[placeholderIdx % placeholders.length]}
                 value={input}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
@@ -777,12 +891,12 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  <span>{researchOn ? "Researching…" : "Enhancing…"}</span>
+                  <span>{researchOn ? "Researching…" : copy.busyButton}</span>
                 </>
               ) : (
                 <>
                   <Wand2 className="w-4 h-4 shrink-0" strokeWidth={2} />
-                  <span>{researchOn ? "Research & Enhance" : "Enhance Prompt"}</span>
+                  <span>{researchOn ? "Research & Enhance" : copy.button}</span>
                   <span className="ml-0.5 hidden sm:inline text-blue-200/60 text-[11px] font-mono">⌃↵</span>
                   {enhancementUsage &&
                     (() => {
@@ -865,7 +979,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
             )}
 
             <p className="text-center text-[11px] leading-relaxed text-[#525252]">
-              By enhancing, you agree to our{" "}
+              {copy.consent}, you agree to our{" "}
               <Link href="/terms" target="_blank" rel="noopener" className="text-[#a1a1a1] underline-offset-2 hover:text-white hover:underline">
                 Terms of Service
               </Link>{" "}
@@ -894,7 +1008,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                 <div className={`w-2 h-2 shrink-0 rounded-full transition-all duration-300 ${
                   loading ? "bg-blue-400 animate-pulse" : output ? "bg-blue-500" : "bg-[#3a3a3a]"
                 }`} />
-                <h2 className="text-sm font-semibold text-white whitespace-nowrap">Enhanced Prompt</h2>
+                <h2 className="text-sm font-semibold text-white whitespace-nowrap">{copy.outputTitle}</h2>
                 {output && !loading && !streaming && versions.length > 0 && (
                   <span className="inline-flex items-center whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-md bg-[#1a1a1a] text-[#a1a1a1] border border-[#2a2a2a] font-mono">
                     v{activeVersion}
@@ -910,7 +1024,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                   <button
                     onClick={() => {
                       trackEvent("try_in_promai", { mode, intensity });
-                      router.push(`/promai?test=${encodeURIComponent(output)}`);
+                      router.push(saveTestPrompt(output));
                     }}
                     title="Test this prompt with PromAI"
                     className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-500/15 transition-all text-xs font-medium"
@@ -933,7 +1047,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                   {/* Copy */}
                   <button
                     onClick={handleCopy}
-                    title="Copy to clipboard"
+                    title={missingCount > 0 ? `Copy (${missingCount} still blank)` : "Copy to clipboard"}
                     className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all duration-200 ${
                       isCopied
                         ? "bg-blue-500/15 text-blue-300 border-blue-500/40"
@@ -943,7 +1057,12 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                     {isCopied ? (
                       <><Check className="w-3.5 h-3.5" /><span className="hidden sm:inline whitespace-nowrap">Copied!</span></>
                     ) : (
-                      <><Copy className="w-3.5 h-3.5" /><span className="hidden sm:inline whitespace-nowrap">Copy</span></>
+                      <><Copy className="w-3.5 h-3.5" /><span className="hidden sm:inline whitespace-nowrap">Copy</span>
+                        {missingCount > 0 && (
+                          <span className="whitespace-nowrap text-amber-300">
+                            {missingCount} blank
+                          </span>
+                        )}</>
                     )}
                   </button>
 
@@ -1110,7 +1229,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                     <span className="text-xs text-blue-400 animate-pulse">
                       {researchOn
                         ? "Researching your topic, then writing the prompt… this takes a little longer."
-                        : "Enhancing your prompt…"}
+                        : copy.busy}
                     </span>
                   </div>
                 </div>
@@ -1118,7 +1237,15 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                 /* ── Rendered output ── */
                 <div className="p-5 sm:p-6 text-[#d4d4d4] text-sm leading-7 space-y-0.5">
                   <ReactMarkdown
+                    rehypePlugins={[[rehypePromptBlanks, blankValues]]}
                     components={{
+                      mark:   ({ node, children }) => (
+                        <mark className={`rounded px-1 py-0.5 ${
+                          node?.properties.dataFilled === "true"
+                            ? "bg-blue-500/15 text-blue-200"
+                            : "bg-amber-400/10 text-amber-200"
+                        }`}>{children}</mark>
+                      ),
                       p:      ({ children }) => <p className="mb-4 last:mb-0">{children}</p>,
                       strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
                       em:     ({ children }) => <em className="italic text-[#a1a1a1]">{children}</em>,
@@ -1146,7 +1273,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                       hr:     () => <hr className="border-[#2a2a2a] my-5" />,
                     }}
                   >
-                    {output}
+                    {rawOutput}
                   </ReactMarkdown>
                 </div>
               ) : limitInfo ? (
@@ -1217,7 +1344,7 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                     <div className="space-y-1.5">
                       <p className="text-sm font-medium text-[#a1a1a1]">No output yet</p>
                       <p className="text-xs text-[#525252] leading-relaxed">
-                        Enter your rough idea, pick a mode and depth, then hit <span className="text-[#a1a1a1] font-mono">Enhance Prompt</span>.
+                        {copy.empty} <span className="text-[#a1a1a1] font-mono">{copy.button}</span>.
                       </p>
                     </div>
                   </div>
@@ -1225,8 +1352,23 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
               )}
             </div>
 
+            {/* Details only the user knows */}
+            {blanks.length > 0 && !loading && !streaming && (
+              <PromptBlanks
+                blanks={blanks}
+                missing={missingBlanks}
+                values={blankValues}
+                isCopied={isCopied}
+                copiedWithBlanks={copiedWithBlanks}
+                isOpen={blanksOpen}
+                onToggle={() => setBlanksOpen((open) => !open)}
+                onChange={(key, value) => setBlankValues((prev) => ({ ...prev, [key]: value }))}
+                onCopy={handleCopy}
+              />
+            )}
+
             {/* Refinements + version history */}
-            {output && !loading && !streaming && (
+            {output && !loading && !streaming && (showRefine || versions.length > 1) && (
               <div className="px-5 sm:px-6 py-4 border-t border-[#1f1f1f] shrink-0 space-y-3">
                 {versions.length > 1 && (
                   <div className="flex items-center gap-1.5">
@@ -1275,42 +1417,51 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                   </div>
                 )}
 
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-widest text-[#525252]">
-                      Refine
-                    </p>
-                    {!promptId && (
-                      <span className="text-[10px] text-[#525252] italic">
-                        Login to use quick change
-                      </span>
+                {showRefine && refineLocked ? (
+                  <p className="text-xs leading-relaxed text-[#a1a1a1]">
+                    <Link href="/login" className="font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300">
+                      Sign in free
+                    </Link>{" "}
+                    to refine this prompt. You&apos;ll find it in your History.
+                  </p>
+                ) : showRefine && (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#525252]">
+                        Refine
+                      </p>
+                      {!promptId && (
+                        <span className="text-[10px] text-[#525252] italic">
+                          Login to use quick change
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {quickActions.map((action) => {
+                        const Icon = QUICK_ACTION_ICONS[action.id] ?? Sparkles;
+                        const isRefining = refiningAction === action.id;
+                        return (
+                          <button
+                            key={action.id}
+                            onClick={() => refinePrompt(action)}
+                            disabled={!promptId || refiningAction !== null}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#2a2a2a] bg-[#0a0a0a] text-xs font-medium text-[#a1a1a1] hover:text-white hover:border-blue-500/40 hover:bg-blue-500/5 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            {isRefining ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Icon className="w-3.5 h-3.5" strokeWidth={2} />
+                            )}
+                            {action.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {refineError && (
+                      <p role="status" className="text-[10px] text-red-400 mt-2">{refineError}</p>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {quickActions.map((action) => {
-                      const Icon = QUICK_ACTION_ICONS[action.id] ?? Sparkles;
-                      const isRefining = refiningAction === action.id;
-                      return (
-                        <button
-                          key={action.id}
-                          onClick={() => refinePrompt(action)}
-                          disabled={!promptId || refiningAction !== null}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#2a2a2a] bg-[#0a0a0a] text-xs font-medium text-[#a1a1a1] hover:text-white hover:border-blue-500/40 hover:bg-blue-500/5 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          {isRefining ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Icon className="w-3.5 h-3.5" strokeWidth={2} />
-                          )}
-                          {action.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {refineError && (
-                    <p role="status" className="text-[10px] text-red-400 mt-2">{refineError}</p>
-                  )}
-                </div>
+                )}
               </div>
             )}
 
@@ -1326,8 +1477,10 @@ export default function PromptEnhancer({ defaultMode = "LLM Prompt" }: { default
                   <span>~{tokenEst} tokens</span>
                   <span>·</span>
                   <span className="capitalize">{mode}</span>
+                  {task === "enhance" && (<>
                   <span>·</span>
                   <span className="capitalize">{intensity} intensity</span>
+                  </>)}
                 </div>
                 <span className="text-[10px] text-[#3a3a3a]">Optimized for {mode}</span>
               </div>

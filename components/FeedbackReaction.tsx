@@ -136,7 +136,7 @@ export default function FeedbackReaction({ promptId, onDismiss }: Props) {
         )
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-xs text-[#a1a1a1]">How was this enhancement?</span>
+          <span className="text-xs text-[#a1a1a1]">How was this prompt?</span>
           <div className="flex items-center gap-1.5">
             {REACTIONS.map(({ id, emoji, label }) => {
               const active = reaction === id;

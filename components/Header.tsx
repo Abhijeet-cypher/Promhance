@@ -32,6 +32,7 @@ export default function Header() {
 
   // The platform-specific enhancers share one "Tools" dropdown so the bar stays short.
   const toolLinks = [
+    { name: "Prompt Generator", href: "/ai-prompt-generator" },
     { name: "ChatGPT", href: "/chatgpt-prompt-enhancer" },
     { name: "Midjourney", href: "/midjourney-prompt-generator" },
     { name: "YouTube", href: "/youtube-prompt-generator" },

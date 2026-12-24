@@ -2,7 +2,7 @@
 title: "What Is a Prompt Enhancer? How AI Prompt Enhancers Work (2026)"
 seoTitle: "What Is a Prompt Enhancer? How It Works (2026)"
 date: "2026-09-25"
-updated: "2026-09-25"
+updated: "2026-12-24"
 description: "A prompt enhancer rewrites a rough request into a structured AI prompt. Learn how prompt enhancers work, what they add, when they help and when they don't."
 author: "Promhance Team"
 tags: ["Prompt Enhancer", "Prompt Engineering", "ChatGPT", "Claude", "Gemini", "AI Tools"]
@@ -96,4 +96,4 @@ A tool that rewrites a short or vague request into a clearer, more structured pr
 They help most with short, ambiguous or frequently repeated requests. They help less if you already write detailed prompts or need private context the tool can't see.
 
 ### Is a prompt enhancer the same as a prompt generator?
-They overlap. An enhancer improves a prompt you already have; a generator often builds one from a template. Many tools do both.
+They overlap. An enhancer improves a prompt you already have; a generator often builds one from a template. Many tools do both. On Promhance they are separate: use the [AI prompt generator](/ai-prompt-generator) when you only have an idea, and the enhancer when you have a draft.

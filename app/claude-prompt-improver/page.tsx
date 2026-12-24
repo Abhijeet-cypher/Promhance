@@ -46,11 +46,11 @@ const INSTALL = [
 ];
 
 const LINK = "text-blue-400 hover:text-blue-300 underline underline-offset-4";
-const BODY = "text-base text-[#a1a1a1] leading-relaxed";
+const BODY = "max-w-2xl text-base text-[#a1a1a1] leading-relaxed";
 
 const claudeCodeSection = (
-  <section id="claude-code" className="scroll-mt-28">
-    <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight">
+  <section id="claude-code" className="max-w-3xl mx-auto scroll-mt-28">
+    <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight text-center">
       Claude Code prompt improver: free skill
     </h2>
     <p className={BODY}>

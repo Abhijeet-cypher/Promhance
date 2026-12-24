@@ -152,6 +152,7 @@ const FAQS = [
 ];
 
 const RELATED = [
+  { href: "/ai-prompt-generator", label: "AI Prompt Generator" },
   { href: "/", label: "Prompt Enhancer" },
   { href: "/chatgpt-prompt-enhancer", label: "ChatGPT Prompt Enhancer" },
   { href: "/claude-prompt-improver", label: "Claude Prompt Improver" },
@@ -187,8 +188,9 @@ const SCHEMAS = [
   ]),
 ];
 
-const H2 = "text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight";
+const H2 = "text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight text-center";
 const BODY = "text-base text-[#a1a1a1] leading-relaxed";
+const INTRO = `${BODY} max-w-xl mx-auto text-center mb-8`;
 const CARD = "rounded-2xl bg-[#111111] border border-[#2a2a2a]";
 const LINK = "text-blue-400 hover:text-blue-300 underline underline-offset-4";
 
@@ -214,10 +216,10 @@ export default function PromptImproverPage() {
           </div>
         </div>
 
-        <article className="w-full max-w-3xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-14">
+        <article className="w-full max-w-5xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-16 sm:space-y-24">
           <section>
             <h2 className={H2}>What is a prompt improver?</h2>
-            <p className={BODY}>
+            <p className={`${BODY} max-w-xl mx-auto`}>
               A prompt improver takes a prompt you have already written and rewrites it so an AI model has less to
               guess. It keeps your goal, then adds what is missing, such as context, limits and an output format. You
               paste the new version into ChatGPT, Claude, Gemini or another AI tool.
@@ -226,7 +228,7 @@ export default function PromptImproverPage() {
 
           <section>
             <h2 className={H2}>Why your prompt isn&apos;t working</h2>
-            <p className={`${BODY} mb-6`}>Start from what went wrong in the answer. It usually points to what the prompt left out.</p>
+            <p className={INTRO}>Start from what went wrong in the answer. It usually points to what the prompt left out.</p>
             <div className={`${CARD} overflow-x-auto`}>
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
@@ -251,23 +253,25 @@ export default function PromptImproverPage() {
 
           <section>
             <h2 className={H2}>Improved prompt examples</h2>
-            <p className={`${BODY} mb-6`}>
+            <p className={INTRO}>
               These illustrative examples show what a good rewrite changes. Your own result will depend on your prompt
               and settings.
             </p>
             <div className="space-y-6">
               {EXAMPLES.map((ex) => (
-                <div key={ex.title} className={`${CARD} p-5 sm:p-6 space-y-4`}>
-                  <h3 className="text-lg font-semibold text-white">{ex.title}</h3>
-                  <div>
-                    <p className="text-sm font-semibold text-[#a1a1a1] mb-1">Before</p>
-                    <p className="text-sm text-[#d4d4d4] leading-relaxed">{ex.before}</p>
-                    <p className="text-sm text-[#a1a1a1] leading-relaxed mt-2">{ex.weak}</p>
-                  </div>
-                  <div className="border-t border-[#2a2a2a] pt-4">
-                    <p className="text-sm font-semibold text-blue-400 mb-1">After</p>
-                    <p className="text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-line">{ex.after}</p>
-                    <p className="text-sm text-[#a1a1a1] leading-relaxed mt-3">{ex.changed}</p>
+                <div key={ex.title} className={`${CARD} p-5 sm:p-6`}>
+                  <h3 className="text-lg font-semibold text-white mb-4">{ex.title}</h3>
+                  <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-8">
+                    <div>
+                      <p className="text-sm font-semibold text-[#a1a1a1] mb-1">Before</p>
+                      <p className="text-sm text-[#d4d4d4] leading-relaxed">{ex.before}</p>
+                      <p className="text-sm text-[#a1a1a1] leading-relaxed mt-2">{ex.weak}</p>
+                    </div>
+                    <div className="border-t border-[#2a2a2a] pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
+                      <p className="text-sm font-semibold text-blue-400 mb-1">After</p>
+                      <p className="text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-line">{ex.after}</p>
+                      <p className="text-sm text-[#a1a1a1] leading-relaxed mt-3">{ex.changed}</p>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -276,28 +280,28 @@ export default function PromptImproverPage() {
 
           <section>
             <h2 className={H2}>Fix, refine or expand a prompt</h2>
-            <p className={`${BODY} mb-6`}>The Enhancement Depth setting controls how much Promhance changes.</p>
-            <dl className="space-y-5">
+            <p className={INTRO}>The Enhancement Depth setting controls how much Promhance changes.</p>
+            <dl className="grid gap-5 sm:grid-cols-3 sm:gap-6">
               {LEVELS.map((l) => (
-                <div key={l.title}>
+                <div key={l.title} className={`${CARD} p-6`}>
                   <dt className="text-base sm:text-lg font-semibold text-white mb-1">{l.title}</dt>
                   <dd className={BODY}>{l.body}</dd>
                 </div>
               ))}
             </dl>
-            <p className={`${BODY} mt-6`}>
+            <p className={`${BODY} max-w-xl mx-auto text-center mt-8`}>
               After the first result, use the quick actions to make it more detailed, shorter, simpler or more formal.
             </p>
           </section>
 
           <section>
             <h2 className={H2}>Improve a prompt inside ChatGPT or Claude</h2>
-            <p className={`${BODY} mb-6`}>
+            <p className={INTRO}>
               You can also ask the AI you already use. Copy this, then add your prompt at the end. It works because it
               tells the model to rewrite your prompt instead of answering it.
             </p>
-            <pre className={`${CARD} p-5 text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-wrap font-mono`}>{MANUAL_PROMPT}</pre>
-            <p className={`${BODY} mt-4`}>
+            <pre className={`${CARD} max-w-3xl mx-auto p-5 text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-wrap font-mono`}>{MANUAL_PROMPT}</pre>
+            <p className={`${BODY} max-w-xl mx-auto text-center mt-6`}>
               This technique is called{" "}
               <Link href="/blog/what-is-meta-prompting" className={LINK}>meta prompting</Link>. The guide has more
               templates and explains when it fails.
@@ -306,17 +310,17 @@ export default function PromptImproverPage() {
 
           <section>
             <h2 className={`${H2} mb-6`}>Frequently asked questions</h2>
-            <div className="space-y-3">
+            <div className="space-y-3 max-w-3xl mx-auto">
               {FAQS.map((faq) => (
                 <div key={faq.q} className={`${CARD} p-6`}>
                   <h3 className="text-base sm:text-lg font-semibold text-white mb-2 leading-snug">{faq.q}</h3>
-                  <p className={BODY}>{faq.a}</p>
+                  <p className={`${BODY} max-w-2xl`}>{faq.a}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <nav aria-label="Related tools" className="flex flex-wrap gap-3">
+          <nav aria-label="Related tools" className="flex flex-wrap justify-center gap-3">
             {RELATED.map((r) => (
               <Link
                 key={r.href}

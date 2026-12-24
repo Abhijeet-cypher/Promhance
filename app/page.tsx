@@ -163,7 +163,11 @@ export default function Home() {
               ))}
             </div>
             <p className="mt-8 text-center text-base text-[#a1a1a1] leading-relaxed">
-              Already have a prompt that isn&apos;t working? Try the{" "}
+              Starting from nothing? Use the{" "}
+              <Link href="/ai-prompt-generator" className="text-blue-400 hover:text-blue-300 underline underline-offset-4">
+                AI prompt generator
+              </Link>
+              . Already have a prompt that isn&apos;t working? Try the{" "}
               <Link href="/prompt-improver" className="text-blue-400 hover:text-blue-300 underline underline-offset-4">
                 AI prompt improver
               </Link>

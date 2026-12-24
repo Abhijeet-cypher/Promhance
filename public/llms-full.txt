@@ -20,6 +20,10 @@ This file expands on `llms.txt` with full descriptions of every page and guide o
 https://www.promhance.com/promai
 Promhance's built-in AI assistant. Ask mode answers questions on writing, coding, marketing, research, and prompt engineering. Test mode runs any prompt as-is and streams back the exact model output, so users can judge a prompt's quality without opening ChatGPT, Claude, or Gemini in another tab. Free, no sign-up, no persistence.
 
+### AI Prompt Generator
+https://www.promhance.com/ai-prompt-generator
+Writes a brand-new prompt from a goal described in plain words. Users pick a type (LLM Prompt, General, Image Generation, Creative Writing, Technical/Code or Marketing) and get a prompt ready for ChatGPT, Claude, Gemini or an image tool. When a detail is known only to the user, such as a price or name, the prompt has a blank and the page shows an input box for it. Blank values stay in the browser unless the prompt is tested in PromAI or opened in another AI tool. Includes six unedited example results, 18 prompt ideas, a table for choosing between Promhance tools, a copy-paste prompt template and an FAQ. Free, no account needed, monthly limits apply.
+
 ### Prompt Improver
 https://www.promhance.com/prompt-improver
 Rewrites an existing prompt so it is clearer and more specific, keeping the original goal. Includes a table matching bad answers to missing prompt details, four annotated before/after examples (email, coding, study, marketing), a guide to the Low, Medium and High Enhancement Depth settings, a copy-paste prompt for improving prompts inside ChatGPT or Claude, and an FAQ.
@@ -49,6 +53,10 @@ https://www.promhance.com/youtube-prompt-generator
 Transforms a video concept into prompts that produce high-retention scripts, catchy titles, and optimized descriptions.
 
 ## Guides and articles
+
+### How to Prompt Claude Sonnet 5.6, the New Free Default (7 Copy-Paste Fixes)
+https://www.promhance.com/blog/how-to-prompt-claude-sonnet-5-6
+Published 2026-12-25. Claude Sonnet 5.6 became the default on Claude's free plan on December 21, 2026. Seven copy-paste fixes for its habits (asking questions, unrequested changes, thin reports, long research, literal formatting, dropped roles, reasoning requests), based on Anthropic's prompting guide, plus effort settings and Sonnet 5.6 vs Opus 5.6.
 
 ### Custom GPTs and Gemini Gems Are Gone: How to Rebuild Them as Skills (2027 Guide)
 https://www.promhance.com/blog/rebuild-custom-gpts-gemini-gems-as-skills
@@ -173,8 +181,11 @@ No. Promhance is an independent product. It produces prompts that can be used wi
 ### How do you prompt GPT-6?
 State the finished result first, tell the model to make reasonable assumptions and act, ask for plain prose if you don't want lists and tables, add a short blocklist of filler phrases, and say that your instructions override any skill or context files. Set reasoning effort in the model settings rather than writing "think step by step." Full guide: https://www.promhance.com/blog/how-to-prompt-gpt-6
 
+### How do you prompt Claude Sonnet 5.6?
+Run your existing prompt first and fix only what goes wrong. Tell it to finish the task and state any assumptions, ask for the smallest change that does the job, ask it to report anything that failed or wasn't checked, and remove old formatting bans because it follows them very literally. Thinking is always on, so control it with the effort setting. Full guide: https://www.promhance.com/blog/how-to-prompt-claude-sonnet-5-6
+
 ### What is ChatGPT Intelligent UI and how do you prompt it?
 Intelligent UI launched with GPT-6 in ChatGPT on October 7, 2026. ChatGPT can mix images, diagrams, charts, buttons, forms and small working tools into answers, and chooses when to do so. For a useful tool, ask for it by name and specify the inputs and controls, default values, what should update, and units or limits. Turn visuals down with the Layout and visuals setting on the web. Full guide: https://www.promhance.com/blog/chatgpt-intelligent-ui-prompts
 
 ### Last updated
-2026-11-05
+2026-12-25

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/admin";
+import { isQuotaEnforced } from "@/lib/app-settings";
 import { getEntitlements } from "@/lib/entitlements";
 import { getUsage } from "@/lib/quota";
 import { parseAnonId, resolveUserId } from "@/lib/supabase/identity";
@@ -19,7 +20,11 @@ export async function GET(req: Request) {
   const anonId = parseAnonId(searchParams.get("anon_id"));
   const userId = await resolveUserId();
 
-  const [ent, admin] = await Promise.all([getEntitlements(userId), getAdmin()]);
+  const [ent, admin, enforced] = await Promise.all([
+    getEntitlements(userId),
+    getAdmin(),
+    isQuotaEnforced(),
+  ]);
   const used = await getUsage(userId, anonId, ent);
 
   const researchLimit = ent.limits.researchPerMonth;
@@ -38,6 +43,10 @@ export async function GET(req: Request) {
         limit: enhancementLimit,
         used: used.total,
         remaining: Math.max(0, enhancementLimit - used.total),
+      },
+      refine: {
+        // False only when the plan has no refinements at all (signed out).
+        allowed: !enforced || ent.unlimitedUsage || ent.limits.refinePerMonth > 0,
       },
       research: {
         // Open to every tier (beta); a tier with a 0 limit would be locked.

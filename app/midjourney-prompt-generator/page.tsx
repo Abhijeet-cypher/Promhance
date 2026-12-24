@@ -101,7 +101,7 @@ export default function MidjourneyPage() {
         </div>
 
         {/* ── FAQ ── */}
-        <div className="w-full max-w-3xl mx-auto px-6 sm:px-10 py-16 sm:py-24 border-t border-[#1a1a1a]">
+        <div className="w-full max-w-5xl mx-auto px-6 sm:px-10 py-16 sm:py-24 border-t border-[#1a1a1a]">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
               Frequently asked questions
@@ -110,7 +110,7 @@ export default function MidjourneyPage() {
               Everything you need to know about the Midjourney Prompt Generator.
             </p>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3 max-w-3xl mx-auto">
             {FAQS.map((faq) => (
               <div
                 key={faq.q}

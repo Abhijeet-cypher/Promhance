@@ -56,19 +56,19 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
           </div>
         </div>
 
-        <article className="w-full max-w-3xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-14">
+        <article className="w-full max-w-5xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-16 sm:space-y-24">
           <section>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight text-center">
               What is a {config.name} prompt enhancer?
             </h2>
-            <p className="text-base text-[#a1a1a1] leading-relaxed">{config.quickAnswer}</p>
+            <p className="max-w-xl mx-auto text-base text-[#a1a1a1] leading-relaxed">{config.quickAnswer}</p>
           </section>
 
           <section>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8 tracking-tight text-center">
               How to write better prompts for {config.name}
             </h2>
-            <ol className="space-y-5">
+            <ol className="max-w-3xl mx-auto space-y-6">
               {config.tips.map((tip, i) => (
                 <li key={tip.title} className="flex gap-4">
                   <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-[11px] font-bold text-blue-400">
@@ -76,7 +76,7 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
                   </span>
                   <div>
                     <h3 className="text-base sm:text-lg font-semibold text-white mb-1">{tip.title}</h3>
-                    <p className="text-base text-[#a1a1a1] leading-relaxed">{tip.body}</p>
+                    <p className="max-w-2xl text-base text-[#a1a1a1] leading-relaxed">{tip.body}</p>
                   </div>
                 </li>
               ))}
@@ -84,10 +84,10 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
           </section>
 
           <section>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8 tracking-tight text-center">
               Before and after example
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2">
               <div className="rounded-2xl bg-[#111111] border border-[#2a2a2a] p-5">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#a1a1a1] mb-2">Rough prompt</p>
                 <p className="text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-line">{config.example.before}</p>
@@ -97,7 +97,7 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
                 <p className="text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-line">{config.example.after}</p>
               </div>
             </div>
-            <p className="text-sm text-[#a1a1a1] mt-3">
+            <p className="max-w-xl mx-auto text-center text-sm text-[#a1a1a1] mt-5">
               Illustrative example of the structure Promhance produces; exact output varies with your input, mode and intensity.
             </p>
           </section>
@@ -105,20 +105,20 @@ export default function ModelLandingPage({ config }: { config: ModelLandingConfi
           {config.extraSection}
 
           <section>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-6 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-8 tracking-tight text-center">
               Frequently asked questions
             </h2>
-            <div className="space-y-3">
+            <div className="space-y-3 max-w-3xl mx-auto">
               {config.faqs.map((faq) => (
                 <div key={faq.q} className="rounded-2xl bg-[#111111] border border-[#2a2a2a] p-6">
                   <h3 className="text-base sm:text-lg font-semibold text-white mb-2 leading-snug">{faq.q}</h3>
-                  <p className="text-base text-[#a1a1a1] leading-relaxed">{faq.a}</p>
+                  <p className="max-w-2xl text-base text-[#a1a1a1] leading-relaxed">{faq.a}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <nav aria-label="Related tools" className="flex flex-wrap gap-3">
+          <nav aria-label="Related tools" className="flex flex-wrap justify-center gap-3">
             {config.related.map((r) => (
               <Link
                 key={r.href}

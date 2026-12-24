@@ -149,16 +149,98 @@ const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   Marketing: MARKETING_ACTIONS,
 };
 
+/**
+ * The Prompt Generator writes a full prompt from scratch, so it gets its own
+ * short list: no "More detail", and tone options that change what the AI will
+ * write instead of how the prompt itself is worded.
+ */
+const GENERATOR_LLM_ACTIONS: QuickAction[] = [
+  LLM_ACTIONS[1],
+  {
+    id: "ask_first",
+    label: "Ask me questions first",
+    instruction:
+      "Make the prompt start by telling the AI to ask the user up to five short questions about anything important that is missing or unclear, then wait for the answers before doing the task. If the prompt already asks questions, turn that into one clear first step instead of repeating it. Keep everything else the same.",
+  },
+  {
+    id: "add_example",
+    label: "Add an example",
+    instruction:
+      "Add one short example of what a good result looks like, two to six lines long, in the format the prompt asks for. Introduce it as a guide to style and format only, not content to copy. Use a made-up situation with invented names and numbers, never facts about the user. Write the example out in full, with no square brackets or placeholders, even if the prompt tells the AI to leave some. Keep everything else the same.",
+  },
+];
+
+const GENERATOR_ACTIONS: Record<string, QuickAction[]> = {
+  "LLM Prompt": GENERATOR_LLM_ACTIONS,
+  General: GENERATOR_LLM_ACTIONS,
+  "Image Generation": [
+    IMAGE_ACTIONS[3],
+    IMAGE_ACTIONS[2],
+    {
+      id: "illustration",
+      label: "Illustration",
+      instruction:
+        "Rewrite the current image prompt as a drawn illustration. Pick one specific style that suits the subject, such as watercolor, flat vector or ink and wash, and describe its lines, colors and texture. Remove photographic terms such as lenses, film and depth of field. Keep the subject and setting. Output only the final image prompt.",
+    },
+  ],
+  "Creative Writing": [
+    WRITING_ACTIONS[1],
+    WRITING_ACTIONS[0],
+    {
+      id: "funnier",
+      label: "Funnier",
+      instruction:
+        "Change the prompt so the finished piece is funny. Name the kind of humor that suits the audience and add one or two comic ideas that fit the story. Remove tone instructions that work against it. Keep the characters, the length and the other requirements.",
+    },
+  ],
+  "Technical/Code": [
+    {
+      id: "core_only",
+      label: "Simpler",
+      instruction:
+        "Cut the current coding prompt to about half its length. Keep the main task, the inputs and outputs, and the few rules the code cannot work without. Remove optional features, extra flags and nice-to-have requirements. Do not add anything new.",
+    },
+    {
+      id: "key_edge_cases",
+      label: "Add edge cases",
+      instruction:
+        "Add the edge cases and errors most likely to break this code, as at most six short bullet points of one line each. Skip any the prompt already covers. Keep everything else the same.",
+    },
+    CODE_ACTIONS[3],
+  ],
+  Marketing: [
+    MARKETING_ACTIONS[1],
+    {
+      id: "friendlier_result",
+      label: "Friendlier result",
+      instruction:
+        "Change the tone the prompt asks for, so the finished text the AI writes sounds warm, friendly and conversational. Replace tone words that work against it. Keep the audience, facts, length and structure the same, and keep the prompt's own instructions clear and direct.",
+    },
+    {
+      id: "formal_result",
+      label: "More formal result",
+      instruction:
+        "Change the tone the prompt asks for, so the finished text the AI writes sounds formal, polished and professional. Replace tone words that work against it. Keep the audience, facts, length and structure the same, and keep the prompt's own instructions clear and direct.",
+    },
+  ],
+};
+
 /** Returns the quick actions for a mode, falling back to the General set. */
-export function getQuickActions(mode: string | null | undefined): QuickAction[] {
+export function getQuickActions(
+  mode: string | null | undefined,
+  task: "enhance" | "generate" = "enhance"
+): QuickAction[] {
+  if (task === "generate") return GENERATOR_ACTIONS[mode ?? "General"] ?? GENERATOR_LLM_ACTIONS;
   return QUICK_ACTIONS[mode ?? "General"] ?? LLM_ACTIONS;
 }
 
-/** Finds a quick action by id within a mode, or null when unknown. */
+/** Finds a quick action by id within a mode, from either tool, or null when unknown. */
 export function findQuickAction(
   mode: string | null | undefined,
   actionId: string | null | undefined
 ): QuickAction | null {
   if (!actionId) return null;
-  return getQuickActions(mode).find((a) => a.id === actionId) ?? null;
+  return (
+    [...getQuickActions(mode), ...getQuickActions(mode, "generate")].find((a) => a.id === actionId) ?? null
+  );
 }

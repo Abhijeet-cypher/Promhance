@@ -37,6 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/ai-prompt-generator`,
+      lastModified: new Date('2026-12-24'),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/prompt-improver`,
       lastModified: new Date('2026-12-22'),
       changeFrequency: 'monthly',

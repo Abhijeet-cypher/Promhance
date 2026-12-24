@@ -115,6 +115,7 @@ const FAQS = [
 ];
 
 const RELATED = [
+  { href: "/ai-prompt-generator", label: "AI Prompt Generator" },
   { href: "/midjourney-prompt-generator", label: "Midjourney Prompt Generator" },
   { href: "/viral-prompts", label: "Viral AI Prompts" },
   { href: "/prompt-improver", label: "AI Prompt Improver" },
@@ -148,8 +149,9 @@ const SCHEMAS = [
   ]),
 ];
 
-const H2 = "text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight";
+const H2 = "text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight text-center";
 const BODY = "text-base text-[#a1a1a1] leading-relaxed";
+const INTRO = `${BODY} max-w-xl mx-auto text-center mb-8`;
 const CARD = "rounded-2xl bg-[#111111] border border-[#2a2a2a]";
 const LINK = "text-blue-400 hover:text-blue-300 underline underline-offset-4";
 
@@ -175,10 +177,10 @@ export default function ImagePromptEnhancerPage() {
           </div>
         </div>
 
-        <article className="w-full max-w-3xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-14">
+        <article className="w-full max-w-5xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-16 sm:space-y-24">
           <section>
             <h2 className={H2}>What makes a good image prompt?</h2>
-            <p className={`${BODY} mb-6`}>
+            <p className={INTRO}>
               A good image prompt answers the questions a photographer or illustrator would ask before starting.
               Anything you leave out, the generator decides for you.
             </p>
@@ -206,11 +208,11 @@ export default function ImagePromptEnhancerPage() {
 
           <section>
             <h2 className={H2}>Image prompts for ChatGPT, Gemini, FLUX and Stable Diffusion</h2>
-            <p className={`${BODY} mb-6`}>
+            <p className={INTRO}>
               The same idea needs slightly different wording in each tool, especially for things you don&apos;t want in
               the picture.
             </p>
-            <div className="space-y-6">
+            <div className="grid gap-5 md:grid-cols-2 sm:gap-6">
               {TOOLS.map((tool) => (
                 <div key={tool.name} className={`${CARD} p-5 sm:p-6`}>
                   <h3 className="text-lg font-semibold text-white mb-2">{tool.name}</h3>
@@ -232,7 +234,7 @@ export default function ImagePromptEnhancerPage() {
 
           <section>
             <h2 className={H2}>Change the look without starting over</h2>
-            <p className={BODY}>
+            <p className={`${BODY} max-w-xl mx-auto`}>
               After the first result, use the quick actions to make the prompt more detailed, simpler, cinematic or
               photorealistic. Each change is saved as a new version, so you can go back to an earlier one.
             </p>
@@ -240,12 +242,12 @@ export default function ImagePromptEnhancerPage() {
 
           <section>
             <h2 className={H2}>Prompt to enhance photo quality</h2>
-            <p className={`${BODY} mb-6`}>
+            <p className={INTRO}>
               If you want to clean up a photo you already have, upload it to an AI tool that can edit images, such as
               ChatGPT or Gemini, and use this prompt. Listing what must stay the same matters most.
             </p>
-            <pre className={`${CARD} p-5 text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-wrap font-mono`}>{PHOTO_PROMPT}</pre>
-            <p className={`${BODY} mt-4`}>
+            <pre className={`${CARD} max-w-3xl mx-auto p-5 text-sm text-[#d4d4d4] leading-relaxed whitespace-pre-wrap font-mono`}>{PHOTO_PROMPT}</pre>
+            <p className={`${BODY} max-w-xl mx-auto text-center mt-6`}>
               Compare faces and small details with the original afterwards. AI editing redraws parts of the image and
               can invent detail that was never there.
             </p>
@@ -253,17 +255,17 @@ export default function ImagePromptEnhancerPage() {
 
           <section>
             <h2 className={`${H2} mb-6`}>Frequently asked questions</h2>
-            <div className="space-y-3">
+            <div className="space-y-3 max-w-3xl mx-auto">
               {FAQS.map((faq) => (
                 <div key={faq.q} className={`${CARD} p-6`}>
                   <h3 className="text-base sm:text-lg font-semibold text-white mb-2 leading-snug">{faq.q}</h3>
-                  <p className={BODY}>{faq.a}</p>
+                  <p className={`${BODY} max-w-2xl`}>{faq.a}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <nav aria-label="Related tools" className="flex flex-wrap gap-3">
+          <nav aria-label="Related tools" className="flex flex-wrap justify-center gap-3">
             {RELATED.map((r) => (
               <Link
                 key={r.href}

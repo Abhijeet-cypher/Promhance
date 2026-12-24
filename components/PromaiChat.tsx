@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { Brand } from "@/components/Brand";
 import { getAnonId } from "@/lib/anon-id";
+import { readTestPrompt } from "@/lib/test-prompt";
 import {
   Bot,
   Sparkles,
@@ -142,7 +143,8 @@ const trackEvent = (eventName: string, eventParams?: Record<string, unknown>) =>
 
 export default function PromaiChat() {
   const searchParams = useSearchParams();
-  const initialTest = searchParams.get("test");
+  const initialTest =
+    searchParams.get("from") === "enhancer" ? readTestPrompt() : searchParams.get("test");
   const initialQuestion = searchParams.get("q");
 
   const [mode, setMode] = useState<PromaiMode>(initialTest ? "test" : "answer");

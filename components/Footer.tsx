@@ -6,6 +6,7 @@ import RecognitionBadge from "@/components/RecognitionBadge";
 
 const toolLinks = [
   { href: "/", label: "Prompt Enhancer", desc: "Optimize any prompt using AI", icon: Wand2 },
+  { href: "/ai-prompt-generator", label: "Prompt Generator", desc: "Get a new prompt from an idea", icon: Sparkles },
   { href: "/prompt-improver", label: "Prompt Improver", desc: "Fix a prompt that isn't working", icon: Wand2 },
   { href: "/chatgpt-prompt-enhancer", label: "ChatGPT Prompts", desc: "For LLM conversations", icon: MessageSquare },
   { href: "/claude-prompt-improver", label: "Claude Prompts", desc: "Structured prompts for Claude", icon: MessageSquare },

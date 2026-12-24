@@ -17,6 +17,7 @@ Promhance applies proven prompt engineering frameworks (role, context, constrain
 ## Tools
 
 - [Prompt Enhancer](https://www.promhance.com/): The core tool — turn any rough idea into an engineered prompt.
+- [AI Prompt Generator](https://www.promhance.com/ai-prompt-generator): Writes a new prompt from a goal in plain words, for chat, images, writing, code or marketing. Details only the user knows are left as blanks, each with an input box. Includes six unedited example results, prompt ideas and a guide to choosing the right tool.
 - [Prompt Improver](https://www.promhance.com/prompt-improver): Rewrites an existing prompt to be clearer and more specific, with a table of common prompt problems, four before/after examples and a copy-paste improvement prompt.
 - [PromAI](https://www.promhance.com/promai): Promhance's built-in AI assistant. Ask questions or test any prompt and see the raw output instantly, without leaving the site.
 - [Claude Prompt Improver](https://www.promhance.com/claude-prompt-improver): Structured prompts tuned for Claude, with XML-style structure tips and a before/after example. Includes a free Claude Code skill ([SKILL.md](https://www.promhance.com/skills/prompt-improver/SKILL.md)) that rewrites rough requests using project details.
@@ -30,6 +31,7 @@ Promhance applies proven prompt engineering frameworks (role, context, constrain
 
 ## Guides
 
+- [How to Prompt Claude Sonnet 5.6, the New Free Default](https://www.promhance.com/blog/how-to-prompt-claude-sonnet-5-6): Claude Sonnet 5.6 became the default on Claude's free plan on December 21, 2026. Seven copy-paste fixes for its habits (asking questions, unrequested changes, thin reports, long research, literal formatting, dropped roles, reasoning requests), based on Anthropic's prompting guide, plus effort settings and Sonnet 5.6 vs Opus 5.6.
 - [Custom GPTs Retired: Rebuild Them as Skills (2027)](https://www.promhance.com/blog/rebuild-custom-gpts-gemini-gems-as-skills): Recover old custom GPT and Gemini Gem instructions, rebuild them as portable skills, and test them in ChatGPT, Gemini and Claude. Includes a SKILL.md template and migration checklist.
 - [Loop Engineering vs Prompt Engineering: What Changes in 2027 (and What Doesn't)](https://www.promhance.com/blog/loop-engineering-vs-prompt-engineering): Loop engineering is the 2026 AI trend replacing manual prompting. See how it differs from prompt engineering and how to write prompts that survive a loop.
 - [Prompt Engineer Salary in 2026: What the Data Really Shows (and What It Doesn't)](https://www.promhance.com/blog/prompt-engineer-salary-2026): Prompt engineer salary in 2026: Indeed, Glassdoor and Levels.fyi figures compared, why sources disagree, and how rare the job title really is.
@@ -73,6 +75,9 @@ PromptOps is the professional lifecycle management and optimization of AI prompt
 
 ### How do you prompt GPT-6?
 State the finished result first, tell the model to make reasonable assumptions and act, ask for plain prose if you don't want lists and tables, add a short blocklist of filler phrases, and say your instructions override any skill or context files. See [How to Prompt GPT-6](https://www.promhance.com/blog/how-to-prompt-gpt-6).
+
+### How do you prompt Claude Sonnet 5.6?
+Run your existing prompt first and fix only what goes wrong. Tell it to finish the task and state any assumptions, ask for the smallest change that does the job, ask it to report anything that failed or wasn't checked, and remove old formatting bans because it follows them very literally. Control thinking with the effort setting. See [How to Prompt Claude Sonnet 5.6](https://www.promhance.com/blog/how-to-prompt-claude-sonnet-5-6).
 
 ### What is ChatGPT Intelligent UI?
 A feature that launched with GPT-6 in ChatGPT on October 7, 2026. ChatGPT can answer with images, diagrams, charts, buttons, forms and small interactive tools such as calculators and planners. To get a useful tool, name the artifact, its inputs and controls, default values, and what should update. See [ChatGPT Intelligent UI Prompts](https://www.promhance.com/blog/chatgpt-intelligent-ui-prompts).

@@ -45,7 +45,9 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
   - Note: `README.md` is stale and claims `gemini-2.5-flash` + streaming.
 - `lib/ai.ts` — shared LLM layer built on the Vercel AI SDK (`ai` + `@ai-sdk/deepseek`): `generateCompletion()` / `generateCompletionStream()` with a model fallback chain (`AI_MODEL`), `isConfigured()`, and DeepSeek thinking disabled by default. Provider/model swaps are localized here.
 - `lib/prompt-modes.ts` — mode + intensity system instructions (shared by enhance & refine). `lib/quick-actions.ts` — per-mode refinement actions (`id`/`label`/`instruction`), shared by the refine route and the client.
-- `components/PromptEnhancer.tsx` — the core client tool, reused by every landing page via a `defaultMode` prop. Keep its `MODES` list in sync with `lib/prompt-modes.ts` and the quick-action sets (both `Marketing` and all modes have entries). Its output header has a "Try it" button that deep-links to `/promai?test=<prompt>`.
+- `components/PromptEnhancer.tsx` — the core client tool, reused by every landing page via a `defaultMode` prop. Keep its `MODES` list in sync with `lib/prompt-modes.ts` and the quick-action sets (both `Marketing` and all modes have entries). `task="generate"` turns it into the Prompt Generator (`/ai-prompt-generator`): it writes a new prompt from a goal, with no depth or research settings, by sending `task: "generate"` to `/api/enhance`. The "Try it" button hands the prompt to PromAI through sessionStorage (`lib/test-prompt.ts`), never the URL, because it can contain details the user filled in.
+- Blanks: `BLANKS_INSTRUCTIONS` in `lib/prompt-modes.ts` makes the model write missing facts as `[product name]`; `lib/prompt-blanks.ts` finds and fills them and `components/PromptBlanks.tsx` shows an input for each. Values stay in the browser and must never be sent to our API or analytics. Keep the format in sync across these files. `UseIdeaButton` loads an example into the tool on the page.
+- Generator refinements: `getQuickActions(mode, "generate")` returns its own three options per mode. They show only once the blanks panel is closed (or there are no blanks), and signed-out visitors see a sign-in line when `/api/usage` reports `refine.allowed: false`. The refine route accepts actions from both lists.
 - `components/PromaiChat.tsx` + `app/promai/page.tsx` — PromAI chat UI/page (Ask + Test modes, streaming).
 - Path alias `@/*` maps to the repo root (not `src/`).
 
@@ -104,6 +106,7 @@ Promhance — a Next.js app that enhances rough prompts into engineered prompts 
 
 - Tailwind v4 is CSS-first: no `tailwind.config`; theme tokens and custom animations live in `app/globals.css` (`@import "tailwindcss"`, `@theme inline`).
 - Reuse existing design tokens/utilities (`bg-[#111111]`, `text-[#a1a1a1]`, `.animate-fade-in-up`, `.btn-shimmer`) to stay consistent with the dark, blue-accent theme.
+- Page widths: tool pages use `max-w-[1400px]` around the tool and `max-w-5xl` for the content below it, with `max-w-3xl` for FAQs and `max-w-xl` for section intros so lines stay readable. Legal pages and blog posts keep their own reading widths.
 - `next.config.ts` redirects apex `promhance.com` to `www.promhance.com`.
 
 <!-- BEGIN:nextjs-agent-rules -->
