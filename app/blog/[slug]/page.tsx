@@ -198,7 +198,7 @@ export default async function BlogPostPage({ params }: Props) {
             {post.description}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-[#525252] border-t border-[#2a2a2a] pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-[#8c8c8c] border-t border-[#2a2a2a] pt-4">
             <div className="flex items-center gap-2">
               <User className="w-4 h-4" />
               <span>{post.author}</span>

@@ -330,7 +330,7 @@ export default function HistoryClient() {
               ? "Synced to your account — available on any device."
               : "Saved on this device. Sign in to sync across devices."}
             {!loading && !error && total > 0 && !filtering && (
-              <span className="text-[#525252]">
+              <span className="text-[#8c8c8c]">
                 {" "}
                 · {total} {total === 1 ? "prompt" : "prompts"}
               </span>
@@ -359,7 +359,7 @@ export default function HistoryClient() {
         <aside className="space-y-3 lg:sticky lg:top-28">
           <div className="relative">
             <Search
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#525252]"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8c8c8c]"
               strokeWidth={1.75}
             />
             <input
@@ -367,20 +367,20 @@ export default function HistoryClient() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search your prompts…"
-              className="w-full bg-[#111111] border border-[#2a2a2a] rounded-xl pl-10 pr-10 py-3 text-sm text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a]"
+              className="w-full bg-[#111111] border border-[#2a2a2a] rounded-xl pl-10 pr-10 py-3 text-sm text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#8c8c8c]"
             />
             {query && (
               <button
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#525252] hover:text-white transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#8c8c8c] hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <p className="hidden lg:block pt-2 text-[11px] font-semibold uppercase tracking-widest text-[#525252]">
+          <p className="hidden lg:block pt-2 text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]">
             Prompt type
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] lg:flex-col lg:gap-1 lg:overflow-visible lg:mx-0 lg:px-0 lg:pb-0">
@@ -405,7 +405,7 @@ export default function HistoryClient() {
 
           {/* Summary + shortcut: fills the sidebar and gives a clear next action */}
           <div className="hidden lg:block mt-4 rounded-2xl border border-[#2a2a2a] bg-[#111111] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]">
               {filtering ? "Matching prompts" : "Total prompts"}
             </p>
             <p className="mt-1 text-3xl font-bold tracking-tight text-white tabular-nums">
@@ -419,7 +419,7 @@ export default function HistoryClient() {
               New prompt
             </Link>
             {!user && (
-              <p className="mt-3 text-xs leading-relaxed text-[#525252]">
+              <p className="mt-3 text-xs leading-relaxed text-[#8c8c8c]">
                 Stored on this device only.{" "}
                 <Link href="/login" className="text-blue-400 hover:text-blue-300">
                   Sign in
@@ -463,7 +463,7 @@ export default function HistoryClient() {
             <p className="text-base font-medium text-white">
               {filtering ? "No matching prompts" : "No prompts yet"}
             </p>
-            <p className="text-sm text-[#525252] max-w-sm">
+            <p className="text-sm text-[#8c8c8c] max-w-sm">
               {filtering
                 ? "Try a different search term or clear the filters."
                 : "Every prompt you enhance is saved here automatically, so you can reuse it any time."}
@@ -514,28 +514,28 @@ export default function HistoryClient() {
                         {/* Meta */}
                         <div className="flex items-center gap-2 flex-wrap mb-3">
                           {prompt.mode && (
-                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 font-medium">
+                            <span className="text-xs px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20 font-medium">
                               {prompt.mode}
                             </span>
                           )}
                           {prompt.intensity && (
-                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#1a1a1a] text-[#a1a1a1] border border-[#2a2a2a] capitalize">
+                            <span className="text-xs px-2 py-0.5 rounded-md bg-[#1a1a1a] text-[#a1a1a1] border border-[#2a2a2a] capitalize">
                               {prompt.intensity}
                             </span>
                           )}
                           {prompt.research_used && (
-                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/25">
+                            <span className="text-xs px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/25">
                               Deep research
                             </span>
                           )}
                           {versions.length > 1 && (
-                            <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#1a1a1a] text-[#a1a1a1] border border-[#2a2a2a]">
+                            <span className="text-xs px-2 py-0.5 rounded-md bg-[#1a1a1a] text-[#a1a1a1] border border-[#2a2a2a]">
                               {versions.length} versions
                             </span>
                           )}
                           <span
                             title={formatDate(prompt.created_at)}
-                            className="text-[11px] text-[#525252] ml-auto flex items-center gap-1"
+                            className="text-xs text-[#8c8c8c] ml-auto flex items-center gap-1"
                           >
                             <Clock className="w-3 h-3" />
                             {relativeTime(prompt.created_at)}
@@ -543,7 +543,7 @@ export default function HistoryClient() {
                         </div>
 
                         {/* Original */}
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#525252] mb-1">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#8c8c8c] mb-1">
                           Original
                         </p>
                         <p
@@ -556,7 +556,7 @@ export default function HistoryClient() {
 
                         {/* Enhanced */}
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-400/80">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-blue-400/80">
                             Enhanced
                             {activeV.action_label ? ` · ${activeV.action_label}` : ""}
                           </p>
@@ -574,7 +574,7 @@ export default function HistoryClient() {
                                       }))
                                     }
                                     title={v.action_label ?? "Initial enhancement"}
-                                    className={`px-2 py-0.5 rounded-md text-[11px] font-medium border transition-all ${
+                                    className={`px-2 py-0.5 rounded-md text-xs font-medium border transition-all ${
                                       isActive
                                         ? "bg-blue-500/15 text-blue-300 border-blue-500/40"
                                         : "bg-[#0a0a0a] text-[#a1a1a1] border-[#2a2a2a] hover:text-white hover:border-[#3a3a3a]"
@@ -668,7 +668,7 @@ export default function HistoryClient() {
                                 onClick={() => setConfirmDeleteId(prompt.id)}
                                 aria-label="Delete prompt"
                                 title="Delete prompt"
-                                className="flex items-center px-2.5 py-1.5 rounded-lg border border-[#2a2a2a] bg-[#0a0a0a] text-[#525252] hover:text-red-400 hover:border-red-500/30 transition-all"
+                                className="flex items-center px-2.5 py-1.5 rounded-lg border border-[#2a2a2a] bg-[#0a0a0a] text-[#8c8c8c] hover:text-red-400 hover:border-red-500/30 transition-all"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -686,7 +686,7 @@ export default function HistoryClient() {
           {/* Pagination */}
           {total > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 pt-5 border-t border-[#1f1f1f]">
-              <p className="text-xs text-[#525252] tabular-nums">
+              <p className="text-xs text-[#8c8c8c] tabular-nums">
                 Showing{" "}
                 <span className="text-[#a1a1a1]">
                   {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)}
@@ -707,7 +707,7 @@ export default function HistoryClient() {
 
                   {pageWindow(page, totalPages).map((p, i) =>
                     p === "..." ? (
-                      <span key={`ellipsis-${i}`} className="px-1.5 text-xs text-[#525252]">
+                      <span key={`ellipsis-${i}`} className="px-1.5 text-xs text-[#8c8c8c]">
                         …
                       </span>
                     ) : (

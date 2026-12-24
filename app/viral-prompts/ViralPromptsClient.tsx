@@ -99,7 +99,7 @@ function Pill({
       className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 ${
         active
           ? "bg-blue-500 border-blue-500 text-white shadow-[0_0_14px_rgba(59,130,246,0.4)]"
-          : "bg-[#111111] border-[#242424] text-[#888] hover:text-white hover:border-[#3a3a3a]"
+          : "bg-[#111111] border-[#242424] text-[#a1a1a1] hover:text-white hover:border-[#3a3a3a]"
       } ${className}`}
     >
       {children}
@@ -129,7 +129,7 @@ function CopyButton({ text }: { text: string }) {
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 ${
         copied
           ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
-          : "bg-[#181818] border-[#2a2a2a] text-[#888] hover:text-white hover:bg-[#222] hover:border-[#3a3a3a]"
+          : "bg-[#181818] border-[#2a2a2a] text-[#a1a1a1] hover:text-white hover:bg-[#222] hover:border-[#3a3a3a]"
       }`}
     >
       {copied ? (
@@ -192,7 +192,7 @@ function PromptCard({
         <header className="flex flex-wrap items-center gap-2">
           {/* Era badge */}
           <span
-            className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full border ${eraConf.bg} ${eraConf.border} ${eraConf.text}`}
+            className={`inline-flex items-center gap-1 text-xs font-bold  px-2.5 py-1 rounded-full border ${eraConf.bg} ${eraConf.border} ${eraConf.text}`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${eraConf.dot} shrink-0`} />
             {eraConf.short}
@@ -200,14 +200,14 @@ function PromptCard({
 
           {/* Type badge */}
           <span
-            className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full border ${typeConf.bg} ${typeConf.border} ${typeConf.text}`}
+            className={`inline-flex items-center gap-1 text-xs font-bold  px-2.5 py-1 rounded-full border ${typeConf.bg} ${typeConf.border} ${typeConf.text}`}
           >
             <TypeIcon className="w-2.5 h-2.5" />
             {normType}
           </span>
 
           {/* Prompt number */}
-          <span className="ml-auto text-[10px] text-[#3a3a3a] font-mono tabular-nums">
+          <span className="ml-auto text-xs text-[#8c8c8c] font-mono tabular-nums">
             #{String(prompt.id).padStart(3, "0")}
           </span>
         </header>
@@ -231,7 +231,7 @@ function PromptCard({
           {isLong && (
             <button
               onClick={() => setExpanded(!expanded)}
-              className="mt-2 text-[11px] text-blue-500 hover:text-blue-400 font-medium transition-colors"
+              className="mt-2 text-xs text-blue-500 hover:text-blue-400 font-medium transition-colors"
             >
               {expanded ? "Show less ↑" : "Show full prompt ↓"}
             </button>
@@ -239,7 +239,7 @@ function PromptCard({
         </div>
 
         {/* Platform tag */}
-        <p className="text-[10px] text-[#444] uppercase tracking-wider font-semibold truncate">
+        <p className="text-xs text-[#8c8c8c]  font-semibold truncate">
           {prompt.section}
         </p>
 
@@ -250,7 +250,7 @@ function PromptCard({
         <footer className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {/* trend_category as a subtle tag */}
-            <span className="text-[10px] text-[#3d3d3d] bg-[#171717] border border-[#242424] px-2 py-0.5 rounded-full font-medium truncate max-w-[140px]">
+            <span className="text-xs text-[#8c8c8c] bg-[#171717] border border-[#242424] px-2 py-0.5 rounded-full font-medium truncate max-w-[140px]">
               {prompt.trend_category}
             </span>
           </div>
@@ -268,11 +268,11 @@ function PromptCard({
 function SectionDivider({ label, count }: { label: string; count: number }) {
   return (
     <div className="col-span-full flex items-center gap-4 pt-4 pb-2">
-      <h2 className="text-xs font-bold tracking-[0.15em] uppercase text-[#555] shrink-0">
+      <h2 className="text-xs font-bold tracking-[0.15em] uppercase text-[#8c8c8c] shrink-0">
         {label}
       </h2>
       <div className="flex-1 h-px bg-[#1e1e1e]" />
-      <span className="text-[10px] text-[#333] font-mono shrink-0">{count} prompts</span>
+      <span className="text-xs text-[#8c8c8c] font-mono shrink-0">{count} prompts</span>
     </div>
   );
 }
@@ -469,37 +469,15 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
       </Suspense>
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section className="relative pt-32 pb-14 px-4 text-center overflow-hidden">
-        {/* ambient glow */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-blue-600/6 blur-[140px] rounded-full" />
-        </div>
-
+      <section className="relative px-4 pb-10 pt-28 text-center overflow-hidden">
         <div className="relative max-w-3xl mx-auto">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase text-blue-400 mb-5 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20">
-            <Sparkles className="w-3 h-3" />
-            Promhance Vault — June 2026
-          </span>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-white tracking-tight leading-[1.1] mb-5">
-            Viral AI{" "}
-            <span className="bg-gradient-to-br from-blue-400 via-blue-500 to-blue-700 bg-clip-text text-transparent">
-              Prompts
-            </span>{" "}
-            Collection
+          <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold text-white tracking-[-0.035em] leading-[1.08] mb-4">
+            Viral AI prompts to copy
           </h1>
 
-          <p className="text-[#777] text-base sm:text-lg leading-relaxed mb-8 max-w-xl mx-auto">
-            {prompts.length}+ hand-curated viral prompts — Image, Video, Music, Scripts & Text.
-            Trending across every major platform and AI tool.
+          <p className="text-[#a1a1a1] text-base sm:text-lg leading-relaxed mb-8 max-w-xl mx-auto text-balance">
+            {prompts.length} hand-picked prompts for images, video, music, scripts and posts.
           </p>
-
-          {/* Era legend */}
-          <div className="flex flex-wrap justify-center gap-4 text-xs text-[#666] mb-8">
-            <span className="flex items-center gap-1.5 text-blue-400"><Zap className="w-3 h-3" /> Currently viral</span>
-            <span className="flex items-center gap-1.5 text-amber-400"><Flame className="w-3 h-3" /> Peak trend</span>
-            <span className="flex items-center gap-1.5 text-purple-400"><Clock className="w-3 h-3" /> Classic / evergreen</span>
-          </div>
 
           {/* Stats breakdown */}
           <div className="flex justify-center">
@@ -509,7 +487,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
       </section>
 
       {/* ── STICKY TOOLBAR ───────────────────────────────────────────────── */}
-      <div className="sticky top-[68px] md:top-[64px] z-30 bg-[#0a0a0a]/95 backdrop-blur-2xl border-b border-[#181818]">
+      <div className="sticky top-16 z-30 bg-[#0a0a0a]/95 backdrop-blur-2xl border-b border-[#181818]">
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 py-3">
 
           {/* Row 1: search + controls */}
@@ -517,7 +495,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
             {/* Search */}
             <div className="relative flex-1 min-w-0 max-w-lg">
               <label htmlFor={searchId} className="sr-only">Search prompts</label>
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#444] pointer-events-none" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8c8c8c] pointer-events-none" />
               <input
                 id={searchId}
                 type="search"
@@ -525,12 +503,12 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
                 placeholder="Search by style, keyword, platform…"
                 value={query}
                 onChange={(e) => { setQuery(e.target.value); setPage(1); }}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#111] border border-[#222] text-sm text-[#f0f0f0] placeholder:text-[#444] focus:outline-none focus:border-blue-500/50 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.08)] transition-all"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#111] border border-[#222] text-sm text-[#f0f0f0] placeholder:text-[#8c8c8c] focus:outline-none focus:border-blue-500/50 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.08)] transition-all"
               />
               {query && (
                 <button
                   onClick={() => { setQuery(""); setPage(1); }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#555] hover:text-white transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c8c8c] hover:text-white transition-colors"
                   aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
@@ -546,7 +524,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                 showPanel
                   ? "bg-blue-500/15 border-blue-500/40 text-blue-400"
-                  : "bg-[#111] border-[#222] text-[#888] hover:text-white hover:border-[#333]"
+                  : "bg-[#111] border-[#222] text-[#a1a1a1] hover:text-white hover:border-[#333]"
               }`}
             >
               <SlidersHorizontal className="w-4 h-4" />
@@ -561,7 +539,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
               className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all hidden sm:flex items-center gap-2 ${
                 groupBySec
                   ? "bg-[#111] border-blue-500/40 text-blue-400"
-                  : "bg-[#111] border-[#222] text-[#666] hover:text-white hover:border-[#333]"
+                  : "bg-[#111] border-[#222] text-[#8c8c8c] hover:text-white hover:border-[#333]"
               }`}
             >
               Group
@@ -571,7 +549,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
             {hasFilters && (
               <button
                 onClick={reset}
-                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#222] text-[#666] hover:text-white text-xs transition-all"
+                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#222] text-[#8c8c8c] hover:text-white text-xs transition-all"
               >
                 <X className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Clear</span>
@@ -579,7 +557,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
             )}
 
             {/* Count (desktop) */}
-            <p className="hidden md:block ml-auto text-xs text-[#444] shrink-0 tabular-nums">
+            <p className="hidden md:block ml-auto text-xs text-[#8c8c8c] shrink-0 tabular-nums">
               <span className="text-white font-medium">{filtered.length}</span>
               <span className="mx-1">/</span>
               {prompts.length} prompts
@@ -592,7 +570,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
 
               {/* Era quick buttons */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#444] w-10 shrink-0">Era</span>
+                <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#8c8c8c] w-10 shrink-0">Era</span>
                 {eras.map((e) => (
                   <Pill key={e} active={activeEra === e} onClick={() => applyFilter(setActiveEra, e)}>
                     {e === "All" ? "All Eras" : e}
@@ -602,7 +580,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
 
               {/* Type buttons */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#444] w-10 shrink-0">Type</span>
+                <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#8c8c8c] w-10 shrink-0">Type</span>
                 <Pill active={activeType === "All"} onClick={() => applyFilter(setActiveType, "All")}>All</Pill>
                 {ALL_TYPES.map((t) => {
                   const conf = TYPE_BADGE[t];
@@ -618,7 +596,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
 
               {/* Platform / section — horizontally scrollable */}
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-[#444] w-10 shrink-0">Platform</span>
+                <span className="text-xs font-bold tracking-[0.15em] uppercase text-[#8c8c8c] w-10 shrink-0">Platform</span>
                 <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-0.5">
                   {sections.map((s) => (
                     <Pill key={s} active={activeSec === s} onClick={() => applyFilter(setActiveSec, s)}>
@@ -636,7 +614,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6">
         {hasFilters && (
           <div className="flex flex-wrap gap-2 mt-5 items-center">
-            <span className="text-[10px] text-[#444] uppercase tracking-wider font-bold">Active:</span>
+            <span className="text-xs text-[#8c8c8c]  font-bold">Active:</span>
             {query && (
               <FilterChip label={`"${query}"`} onRemove={() => { setQuery(""); setPage(1); }} />
             )}
@@ -654,7 +632,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
 
         {/* Result count row */}
         <div className="flex items-center justify-between mt-5 mb-6">
-          <p className="text-sm text-[#555]">
+          <p className="text-sm text-[#8c8c8c]">
             Showing{" "}
             <span className="text-white font-semibold">{Math.min(paginated.length, filtered.length)}</span>
             {" "}of{" "}
@@ -663,7 +641,7 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
             {activeType !== "All" || activeEra !== "All" || activeSec !== "All" ? " matching your filters" : ""}
           </p>
           {/* mobile count */}
-          <p className="text-xs text-[#444] md:hidden">
+          <p className="text-xs text-[#8c8c8c] md:hidden">
             {filtered.length} / {prompts.length}
           </p>
         </div>
@@ -676,11 +654,11 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
         {filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center py-28 gap-5 text-center">
             <div className="w-16 h-16 rounded-2xl bg-[#111] border border-[#222] flex items-center justify-center">
-              <Search className="w-7 h-7 text-[#333]" />
+              <Search className="w-7 h-7 text-[#8c8c8c]" />
             </div>
             <div>
               <p className="text-white text-lg font-semibold mb-1">No prompts found</p>
-              <p className="text-[#555] text-sm">Try a different keyword or adjust your filters</p>
+              <p className="text-[#8c8c8c] text-sm">Try a different keyword or adjust your filters</p>
             </div>
             <button
               onClick={reset}
@@ -697,11 +675,11 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
             {Array.from(grouped.entries()).map(([section, sectionPrompts]) => (
               <section key={section} aria-label={section}>
                 <div className="flex items-center gap-4 mb-5">
-                  <h2 className="text-xs font-extrabold tracking-[0.15em] uppercase text-[#555] shrink-0">
+                  <h2 className="text-xs font-extrabold tracking-[0.15em] uppercase text-[#8c8c8c] shrink-0">
                     {section.replace(/\(.*?\)/g, "").trim()}
                   </h2>
                   <div className="flex-1 h-px bg-[#1a1a1a]" />
-                  <span className="text-[10px] text-[#333] font-mono">{sectionPrompts.length}</span>
+                  <span className="text-xs text-[#8c8c8c] font-mono">{sectionPrompts.length}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {sectionPrompts.map((p, i) => (
@@ -732,12 +710,12 @@ export default function ViralPromptsClient({ prompts }: { prompts: ViralPromptJS
           <div className="flex flex-col items-center gap-3 mt-12">
             <button
               onClick={() => setPage((prev) => prev + 1)}
-              className="flex items-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#111] border border-[#242424] text-sm font-semibold text-[#888] hover:text-white hover:border-blue-500/30 hover:bg-blue-500/5 transition-all duration-200"
+              className="flex items-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#111] border border-[#242424] text-sm font-semibold text-[#a1a1a1] hover:text-white hover:border-blue-500/30 hover:bg-blue-500/5 transition-all duration-200"
             >
               <ChevronDown className="w-4 h-4" />
               Load more — {filtered.length - paginated.length} remaining
             </button>
-            <p className="text-[11px] text-[#333]">
+            <p className="text-xs text-[#8c8c8c]">
               Showing {paginated.length} of {filtered.length}
             </p>
           </div>
@@ -754,7 +732,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
   return (
     <span className="flex items-center gap-1.5 text-xs bg-[#161616] border border-[#2a2a2a] text-[#aaa] px-3 py-1 rounded-full">
       {label}
-      <button onClick={onRemove} className="text-[#555] hover:text-white transition-colors" aria-label={`Remove filter ${label}`}>
+      <button onClick={onRemove} className="text-[#8c8c8c] hover:text-white transition-colors" aria-label={`Remove filter ${label}`}>
         <X className="w-3 h-3" />
       </button>
     </span>

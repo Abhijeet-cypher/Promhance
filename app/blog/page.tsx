@@ -102,7 +102,7 @@ export default async function BlogIndexPage() {
               {/* Content */}
               <div className="p-6 flex flex-col flex-grow">
                 {/* Meta */}
-                <div className="flex items-center gap-4 text-xs font-medium text-[#525252] mb-4">
+                <div className="flex items-center gap-4 text-xs font-medium text-[#8c8c8c] mb-4">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5" />
                     <time dateTime={post.date}>
@@ -129,7 +129,7 @@ export default async function BlogIndexPage() {
                     </span>
                   ))}
                   {post.tags && post.tags.length > 3 && (
-                     <span className="text-xs font-medium px-2 py-1 text-[#525252]">
+                     <span className="text-xs font-medium px-2 py-1 text-[#8c8c8c]">
                         +{post.tags.length - 3}
                      </span>
                   )}
@@ -140,7 +140,7 @@ export default async function BlogIndexPage() {
         </div>
 
         {posts.length === 0 && (
-          <div className="text-center py-20 text-[#525252] border border-dashed border-[#2a2a2a] rounded-3xl">
+          <div className="text-center py-20 text-[#8c8c8c] border border-dashed border-[#2a2a2a] rounded-3xl">
             No blog posts found. Stay tuned for updates!
           </div>
         )}

@@ -10,7 +10,7 @@ import { getAvatarUrl, getInitial } from "@/lib/user-display";
  */
 export default function UserAvatar({
   user,
-  className = "h-6 w-6 text-[11px]",
+  className = "h-6 w-6 text-xs",
 }: {
   user: User;
   /** Size and text-size classes, e.g. "h-8 w-8 text-sm". */

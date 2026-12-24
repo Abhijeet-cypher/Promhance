@@ -96,10 +96,10 @@ function QuestionShell({
     <section className="border-t border-[#2a2a2a] pt-8" aria-labelledby={headingId}>
       <div className="mb-4">
         <h2 id={headingId} className="text-base sm:text-lg font-semibold text-white">
-          <span className="mr-2 text-[#525252]">Q{number}.</span>
+          <span className="mr-2 text-[#8c8c8c]">Q{number}.</span>
           {title}
         </h2>
-        {hint && <p className="mt-1 text-sm text-[#525252]">{hint}</p>}
+        {hint && <p className="mt-1 text-sm text-[#8c8c8c]">{hint}</p>}
       </div>
       {children}
     </section>
@@ -251,7 +251,7 @@ export default function ProSurvey() {
               onChange={(e) => setFeaturesOther(e.target.value)}
               maxLength={200}
               placeholder="Tell us what else you'd like"
-              className="mt-3 w-full rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 text-sm text-[#f5f5f5] placeholder:text-[#3a3a3a] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-all"
+              className="mt-3 w-full rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 text-sm text-[#f5f5f5] placeholder:text-[#8c8c8c] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-all"
             />
           )}
         </QuestionShell>
@@ -267,7 +267,7 @@ export default function ProSurvey() {
             maxLength={1000}
             rows={3}
             placeholder="Tell us what would make Promhance a regular part of your workflow."
-            className="w-full resize-y rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 text-sm text-[#f5f5f5] placeholder:text-[#3a3a3a] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-all"
+            className="w-full resize-y rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 text-sm text-[#f5f5f5] placeholder:text-[#8c8c8c] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-all"
           />
         </QuestionShell>
 
@@ -299,7 +299,7 @@ export default function ProSurvey() {
             maxLength={1000}
             rows={3}
             placeholder="Feature ideas, bugs, or anything on your mind."
-            className="w-full resize-y rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 text-sm text-[#f5f5f5] placeholder:text-[#3a3a3a] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-all"
+            className="w-full resize-y rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 text-sm text-[#f5f5f5] placeholder:text-[#8c8c8c] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-all"
           />
         </QuestionShell>
       </div>
@@ -311,7 +311,7 @@ export default function ProSurvey() {
       )}
 
       <div className="mt-8 flex flex-col items-center gap-4 border-t border-[#2a2a2a] pt-8 sm:flex-row sm:justify-between">
-        <p className="text-xs text-[#525252]">
+        <p className="text-xs text-[#8c8c8c]">
           Takes about 60 seconds. We never share your answers.
         </p>
         <button

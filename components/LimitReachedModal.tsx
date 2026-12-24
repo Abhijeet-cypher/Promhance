@@ -25,7 +25,7 @@ export type LimitInfo = {
 
 const KIND_LABEL: Record<string, string> = {
   basic: "enhancement",
-  detail: "Detail Mode run",
+  detail: "High depth run",
   refine: "refinement",
   research: "Deep Research run",
 };
@@ -70,8 +70,8 @@ export default function LimitReachedModal({
     : null;
 
   const heading = anon
-    ? "You've hit the free limit"
-    : "You've reached your limit";
+    ? info.code === "upgrade_required" ? "This needs a free account" : "You've hit the free limit"
+    : info.code === "upgrade_required" ? "This isn't in your plan" : "You've reached your limit";
   const kindLabel = info.kind ? (KIND_LABEL[info.kind] ?? "use") : "usage";
 
   // Primary description. For an anonymous free-limit hit we use a single,
@@ -99,7 +99,7 @@ export default function LimitReachedModal({
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center rounded-md text-[#525252] hover:text-white hover:bg-white/5 transition-colors"
+          className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center rounded-md text-[#8c8c8c] hover:text-white hover:bg-white/5 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -117,8 +117,8 @@ export default function LimitReachedModal({
         <p className="text-sm text-[#a1a1a1] leading-relaxed text-center">
           {description}
         </p>
-        {resets && (
-          <p className="text-xs text-[#525252] text-center mt-1.5">Resets {resets}</p>
+        {resets && info.code !== "upgrade_required" && (
+          <p className="text-xs text-[#8c8c8c] text-center mt-1.5">Resets {resets}</p>
         )}
 
         <div className="mt-6">
@@ -131,7 +131,7 @@ export default function LimitReachedModal({
               >
                 Continue with Google
               </button>
-              <Link href="/login" onClick={onClose} className="btn-primary btn-shimmer">
+              <Link href="/login" onClick={onClose} className="btn-primary">
                 <LogIn className="w-4 h-4" />
                 Continue with email
               </Link>
@@ -148,7 +148,7 @@ export default function LimitReachedModal({
                   first, then get a more complete, grounded prompt.
                 </p>
               </div>
-              <Link href="/pricing" onClick={onClose} className="btn-primary btn-shimmer">
+              <Link href="/pricing" onClick={onClose} className="btn-primary">
                 <Sparkles className="w-4 h-4" />
                 See plans &amp; upgrade
                 <ArrowRight className="w-4 h-4" />

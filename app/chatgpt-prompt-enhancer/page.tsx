@@ -1,5 +1,6 @@
 import PromptEnhancer from "@/components/PromptEnhancer";
-import RecognitionBadge from "@/components/RecognitionBadge";
+import ToolHero from "@/components/ToolHero";
+import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import { brandify } from "@/components/Brand";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -17,7 +18,6 @@ import {
   GitBranch,
   Layers,
   Filter,
-  CheckCircle2,
   MessageSquareQuote,
 } from "lucide-react";
 
@@ -239,19 +239,14 @@ const FAQS = [
    SUBCOMPONENTS
 ───────────────────────────────────────────────────────────────────────────── */
 function SectionHeader({
-  overline,
   heading,
   sub,
 }: {
-  overline: string;
   heading: string;
   sub: string;
 }) {
   return (
     <div className="text-center mb-12 sm:mb-16">
-      <span className="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-blue-400 mb-3">
-        {brandify(overline)}
-      </span>
       <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
         {brandify(heading)}
       </h2>
@@ -321,42 +316,19 @@ const breadcrumb = breadcrumbSchema([
 ───────────────────────────────────────────────────────────────────────────── */
 export default function ChatGPTPage() {
   return (
-    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-blue-500/20 pt-24">
+    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-blue-500/20 pt-16">
       {/* Monochrome grid overlay */}
       <div className="fixed inset-0 bg-grid-overlay pointer-events-none z-0" />
 
       <div className="relative z-10 w-full flex flex-col items-center flex-grow">
 
         {/* ── Hero ── */}
-        <div className="w-full max-w-[1400px] mx-auto px-6 sm:px-10">
-          <div className="mb-6 sm:mb-10 text-center space-y-4 pt-12 sm:pt-16">
-            <h1
-              className="animate-fade-in-up text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white"
-              style={{ animationDelay: "0ms" }}
-            >
-              ChatGPT Prompt Enhancer
-            </h1>
-            <p
-              className="animate-fade-in-up max-w-lg mx-auto text-base sm:text-lg text-[#a1a1a1] leading-relaxed"
-              style={{ animationDelay: "140ms" }}
-            >
-              Stop guessing what ChatGPT wants. Paste your rough idea below and
-              our AI will automatically structure it into a perfect, role-driven
-              prompt designed to get the best responses.
-            </p>
-            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
-              <RecognitionBadge />
-            </div>
-          </div>
-
-          {/* Enhancer Tool */}
-          <div
-            className="animate-fade-in-up pb-4"
-            style={{ animationDelay: "280ms" }}
-          >
-            <PromptEnhancer defaultMode="LLM Prompt" />
-          </div>
-        </div>
+        <ToolHero
+          title="ChatGPT Prompt Enhancer"
+          intro={<>Stop guessing what ChatGPT wants. Paste your rough idea below and our AI will automatically structure it into a perfect, role-driven prompt designed to get the best responses.</>}
+        >
+          <PromptEnhancer defaultMode="LLM Prompt" />
+        </ToolHero>
 
         {/* ── Below-fold content ── */}
         <div className="w-full max-w-5xl mx-auto px-6 sm:px-10">
@@ -365,7 +337,6 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="How It Works"
                 heading="What does a ChatGPT prompt enhancer do?"
                 sub="Promhance applies three core prompt engineering transformations to every input — automatically, in under a second."
               />
@@ -391,7 +362,6 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="The Process"
                 heading="How Promhance improves your prompts"
                 sub="Three stages happen behind the scenes every time you hit Enhance — in under one second."
               />
@@ -418,9 +388,6 @@ export default function ChatGPTPage() {
               ].map((step, i) => (
                 <ScrollReveal key={step.n} delay={i * 120}>
                   <div className="relative p-7 rounded-2xl card-interactive  overflow-hidden">
-                    <span className="absolute -bottom-2 right-4 text-7xl font-black text-white/[0.03] select-none leading-none pointer-events-none">
-                      {step.n}
-                    </span>
                     <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center mb-5">
                       <span className="text-blue-400 font-bold text-xs tracking-wider">{step.n}</span>
                     </div>
@@ -436,7 +403,6 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="Before / After"
                 heading="See the difference a great prompt makes"
                 sub="The same request — vague vs. engineered. The gap in output quality is night and day."
               />
@@ -447,8 +413,8 @@ export default function ChatGPTPage() {
                   <div className="rounded-2xl border border-[#2a2a2a] overflow-hidden">
                     {/* Category label */}
                     <div className="px-5 py-3 bg-[#0f0f0f] border-b border-[#2a2a2a] flex items-center gap-2">
-                      <Layers className="w-3.5 h-3.5 text-[#525252]" strokeWidth={1.5} />
-                      <span className="text-xs font-semibold text-[#525252] tracking-wider uppercase">{category}</span>
+                      <Layers className="w-3.5 h-3.5 text-[#8c8c8c]" strokeWidth={1.5} />
+                      <span className="text-xs font-semibold text-[#8c8c8c] tracking-wider uppercase">{category}</span>
                     </div>
                     {/* Two-panel */}
                     <div className="grid sm:grid-cols-[1fr_auto_1fr]">
@@ -456,9 +422,9 @@ export default function ChatGPTPage() {
                       <div className="p-6 sm:p-7 bg-[#0d0d0d]">
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 mb-4">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                          <span className="text-[11px] font-semibold text-red-400 tracking-wider">BEFORE</span>
+                          <span className="text-xs font-semibold text-red-400 tracking-wider">BEFORE</span>
                         </div>
-                        <p className="text-sm text-[#6b6b6b] leading-relaxed font-mono">{before}</p>
+                        <p className="text-sm text-[#a1a1a1] leading-relaxed font-mono">{before}</p>
                       </div>
                       {/* Arrow divider — desktop */}
                       <div className="hidden sm:flex items-center justify-center px-4 bg-[#0a0a0a] border-x border-[#1a1a1a]">
@@ -474,7 +440,7 @@ export default function ChatGPTPage() {
                       <div className="p-6 sm:p-7 bg-[#111111]">
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-4">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          <span className="text-[11px] font-semibold text-emerald-400 tracking-wider">AFTER</span>
+                          <span className="text-xs font-semibold text-emerald-400 tracking-wider">AFTER</span>
                         </div>
                         <p className="text-sm text-[#c4c4c4] leading-relaxed font-mono">{after}</p>
                       </div>
@@ -489,7 +455,6 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="Prompt Engineering"
                 heading="Techniques Promhance uses automatically"
                 sub="These are the frameworks professional prompt engineers use. Promhance applies all of them to your input without you needing to know any of them."
               />
@@ -502,7 +467,7 @@ export default function ChatGPTPage() {
                       <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/15 transition-colors duration-300">
                         <Icon className="w-5 h-5 text-blue-400" strokeWidth={1.5} />
                       </div>
-                      <span className="text-[10px] font-semibold text-[#525252] tracking-wider uppercase border border-[#2a2a2a] rounded-full px-2.5 py-1">
+                      <span className="text-xs font-semibold text-[#8c8c8c] tracking-wider uppercase border border-[#2a2a2a] rounded-full px-2.5 py-1">
                         {tag}
                       </span>
                     </div>
@@ -518,7 +483,6 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="Prompt Library"
                 heading="Ready-to-enhance prompt templates"
                 sub="Paste any of these into Promhance and hit Enhance. Or use them as-is — they are already well-structured."
               />
@@ -556,7 +520,6 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="Pro Tips"
                 heading="How to get better results from ChatGPT"
                 sub="Five habits that separate people who get great AI outputs from those who spend 20 minutes re-prompting."
               />
@@ -585,29 +548,12 @@ export default function ChatGPTPage() {
           <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
             <ScrollReveal>
               <SectionHeader
-                overline="FAQ"
                 heading="Frequently asked questions"
                 sub="Everything you need to know about the ChatGPT Prompt Enhancer."
               />
             </ScrollReveal>
-            <div className="space-y-3 max-w-3xl mx-auto">
-              {FAQS.map((faq, i) => (
-                <ScrollReveal key={i} delay={i * 60}>
-                  <div className="rounded-2xl bg-[#111111] border border-[#2a2a2a] hover:border-[#2f2f2f] hover:bg-[#131313] transition-all duration-200 p-6 sm:p-7">
-                    <div className="flex gap-4">
-                      <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mt-0.5">
-                        <span className="text-[11px] font-bold text-blue-400 leading-none">Q</span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-base sm:text-lg font-semibold text-white mb-3 leading-snug">
-                          {faq.q}
-                        </h3>
-                        <p className="text-base text-[#a1a1a1] leading-relaxed">{faq.a}</p>
-                      </div>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
+            <div className="mx-auto max-w-3xl">
+              <Faq items={FAQS} />
             </div>
           </section>
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PromptEnhancer from "@/components/PromptEnhancer";
-import RecognitionBadge from "@/components/RecognitionBadge";
+import ToolHero from "@/components/ToolHero";
+import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 
@@ -157,25 +158,14 @@ const LINK = "text-blue-400 hover:text-blue-300 underline underline-offset-4";
 
 export default function ImagePromptEnhancerPage() {
   return (
-    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-white/20 pt-24">
+    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-white/20 pt-16">
       <div className="relative z-10 w-full flex flex-col items-center flex-grow mb-12">
-        <div className="w-full max-w-[1400px] mx-auto px-6 sm:px-10">
-          <div className="mb-6 sm:mb-10 text-center space-y-4 pt-12 sm:pt-16">
-            <h1 className="animate-fade-in-up text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
-              AI Image Prompt Enhancer
-            </h1>
-            <p className="animate-fade-in-up max-w-xl mx-auto text-base sm:text-lg text-[#a1a1a1] leading-relaxed">
-              Describe the picture you have in mind. Promhance adds the light, framing and style an image generator
-              needs.
-            </p>
-            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
-              <RecognitionBadge />
-            </div>
-          </div>
-          <div className="animate-fade-in-up pb-4">
-            <PromptEnhancer defaultMode="Image Generation" />
-          </div>
-        </div>
+        <ToolHero
+          title="AI Image Prompt Enhancer"
+          intro={<>Describe the picture you have in mind. Promhance adds the light, framing and style an image generator needs.</>}
+        >
+          <PromptEnhancer defaultMode="Image Generation" />
+        </ToolHero>
 
         <article className="w-full max-w-5xl mx-auto px-6 sm:px-10 py-16 sm:py-20 border-t border-[#1a1a1a] space-y-16 sm:space-y-24">
           <section>
@@ -255,13 +245,8 @@ export default function ImagePromptEnhancerPage() {
 
           <section>
             <h2 className={`${H2} mb-6`}>Frequently asked questions</h2>
-            <div className="space-y-3 max-w-3xl mx-auto">
-              {FAQS.map((faq) => (
-                <div key={faq.q} className={`${CARD} p-6`}>
-                  <h3 className="text-base sm:text-lg font-semibold text-white mb-2 leading-snug">{faq.q}</h3>
-                  <p className={`${BODY} max-w-2xl`}>{faq.a}</p>
-                </div>
-              ))}
+            <div className="mx-auto max-w-3xl">
+              <Faq items={FAQS} />
             </div>
           </section>
 

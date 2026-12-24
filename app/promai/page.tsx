@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
 import PromaiChat from "@/components/PromaiChat";
@@ -99,7 +100,7 @@ const breadcrumb = breadcrumbSchema([
 
 export default function PromaiPage() {
   return (
-    <main className="relative min-h-screen flex flex-col items-center overflow-x-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-blue-500/20 pt-24">
+    <main className="relative min-h-screen flex flex-col items-center overflow-x-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-blue-500/20 pt-16">
       {/* Monochrome grid overlay */}
       <div className="fixed inset-0 bg-grid-overlay pointer-events-none z-0" />
 
@@ -107,15 +108,11 @@ export default function PromaiPage() {
         {/* ── Hero ── */}
         <div className="w-full max-w-[1400px] mx-auto px-6 sm:px-10">
           <div className="mb-6 sm:mb-8 text-center space-y-3 pt-6 sm:pt-8">
-            <span className="animate-fade-in-up inline-block text-xs font-semibold tracking-[0.18em] uppercase text-blue-400">
-              Try it with PromAI
-            </span>
             <h1
-              className="animate-fade-in-up text-2xl sm:text-4xl font-extrabold tracking-tight text-white"
+              className="animate-fade-in-up text-3xl sm:text-[2.75rem] font-semibold tracking-[-0.03em] text-white"
               style={{ animationDelay: "80ms" }}
             >
-              Ask anything.{" "}
-              <span className="text-blue-400">Test any prompt.</span>
+              Ask anything. Test any prompt.
             </h1>
             <p
               className="animate-fade-in-up max-w-xl mx-auto text-sm sm:text-base text-[#a1a1a1] leading-relaxed"
@@ -134,7 +131,7 @@ export default function PromaiPage() {
             <Suspense
               fallback={
                 <div className="w-full max-w-4xl mx-auto">
-                  <div className="bg-[#111111] border border-[#2a2a2a] rounded-2xl h-[calc(100dvh-16rem)] min-h-[560px] animate-pulse" />
+                  <div className="bg-[#111111] border border-[#2a2a2a] rounded-2xl h-[calc(100dvh-17rem)] min-h-[440px] animate-pulse" />
                 </div>
               }
             >
@@ -195,28 +192,8 @@ export default function PromaiPage() {
                 </p>
               </div>
             </ScrollReveal>
-            <div className="space-y-3 max-w-3xl mx-auto">
-              {FAQS.map((faq, i) => (
-                <ScrollReveal key={faq.q} delay={i * 60}>
-                  <div className="rounded-2xl bg-[#111111] border border-[#2a2a2a] hover:border-[#2f2f2f] hover:bg-[#131313] transition-all duration-200 p-6 sm:p-7">
-                    <div className="flex gap-4">
-                      <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mt-0.5">
-                        <span className="text-[11px] font-bold text-blue-400 leading-none">
-                          Q
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-base sm:text-lg font-semibold text-white mb-3 leading-snug">
-                          {faq.q}
-                        </h3>
-                        <p className="text-base text-[#a1a1a1] leading-relaxed">
-                          {faq.a}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
+            <div className="mx-auto max-w-3xl">
+              <Faq items={FAQS} />
             </div>
           </section>
         </div>

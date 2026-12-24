@@ -36,15 +36,12 @@ export default function PricingPage() {
 
         <div className="relative z-10 w-[92%] max-w-6xl mx-auto">
           <header className="mb-14 text-center">
-            <span className="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-blue-400 mb-3">
-              Pricing
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-white mb-4">
               Simple plans, built for how you prompt
             </h1>
             <p className="text-[#a1a1a1] text-base leading-relaxed max-w-xl mx-auto">
-              Start free. Upgrade when you need more enhancements, full Detail Mode and
-              more Deep Research.
+              Start free. Upgrade when you need more enhancements, High depth and
+              deep research.
             </p>
           </header>
 

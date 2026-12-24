@@ -45,7 +45,6 @@ export const ANON_IP_MULTIPLIER = 3;
 export type Plan = {
   id: PlanId;
   name: string;
-  tagline: string;
   badge?: string;
   priceMonthly: number;
   priceNote: string;
@@ -60,13 +59,12 @@ export const PLANS: Plan[] = [
   {
     id: "free",
     name: "Free",
-    tagline: "Acquisition",
     priceMonthly: 0,
     priceNote: "Forever",
     audience: "Everything you need to start writing better prompts",
     features: [
       "30 enhancements/month",
-      "5 Detail Mode (High intensity) runs/month",
+      "5 runs at High depth/month",
       "5 one-click refinements/month",
       "5 Deep Research runs/month (beta)",
       "6 modes: LLM, image, code, marketing, writing and general",
@@ -79,7 +77,6 @@ export const PLANS: Plan[] = [
   {
     id: "pro",
     name: "Pro",
-    tagline: "My recommendation",
     badge: "Most popular",
     priceMonthly: 4.99,
     priceNote: "/ month",
@@ -88,7 +85,7 @@ export const PLANS: Plan[] = [
       "Everything in Free",
       ...(ADS_ENABLED ? ["No ads"] : []),
       "300 enhancements/month",
-      "Full Detail Mode: use it for any of your enhancements",
+      "High depth on any of your enhancements",
       "60 one-click refinements/month",
       "15 Deep Research runs/month (beta)",
       "1,000 PromAI chat messages/month",
@@ -99,7 +96,6 @@ export const PLANS: Plan[] = [
   {
     id: "power",
     name: "Power",
-    tagline: "Advanced users",
     priceMonthly: 9.99,
     priceNote: "/ month",
     audience: "For developers, freelancers, creators and heavy AI users",

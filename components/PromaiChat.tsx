@@ -318,7 +318,7 @@ export default function PromaiChat() {
 
   return (
     <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-[#111111] border border-[#2a2a2a] rounded-2xl flex flex-col h-[calc(100dvh-16rem)] min-h-[560px] overflow-hidden shadow-[0_8px_40px_rgba(0,0,0,0.4)]">
+      <div className="bg-[#111111] border border-[#2a2a2a] rounded-2xl flex flex-col h-[calc(100dvh-17rem)] min-h-[440px] overflow-hidden shadow-[0_8px_40px_rgba(0,0,0,0.4)]">
 
         {/* ── Header ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#1f1f1f] shrink-0">
@@ -330,7 +330,7 @@ export default function PromaiChat() {
               <h2 className="text-sm font-semibold text-white leading-tight">
                 PromAI
               </h2>
-              <p className="text-[11px] text-[#525252] leading-tight">
+              <p className="text-xs text-[#8c8c8c] leading-tight">
                 {isTest ? "Run a prompt and see the raw output" : "Ask anything, instantly"}
               </p>
             </div>
@@ -356,7 +356,7 @@ export default function PromaiChat() {
                     className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 ${
                       active
                         ? "bg-blue-500/15 text-blue-300 shadow-[inset_0_1px_0_rgba(59,130,246,0.2)]"
-                        : "text-[#525252] hover:text-[#a1a1a1] hover:bg-white/5"
+                        : "text-[#8c8c8c] hover:text-[#a1a1a1] hover:bg-white/5"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" strokeWidth={2} />
@@ -394,7 +394,7 @@ export default function PromaiChat() {
               <p className="text-sm font-medium text-[#a1a1a1] mb-1.5">
                 {isTest ? <>Test a prompt without leaving <Brand /></> : "How can PromAI help?"}
               </p>
-              <p className="text-xs text-[#525252] leading-relaxed max-w-sm mb-6">
+              <p className="text-xs text-[#8c8c8c] leading-relaxed max-w-sm mb-6">
                 {isTest
                   ? "Paste any prompt and PromAI will run it as-is, so you can see the exact output it produces."
                   : "Ask a question, brainstorm an idea, or get help with writing, code, and prompt engineering."}
@@ -434,7 +434,7 @@ export default function PromaiChat() {
                     {m.content ? (
                       <Markdown>{m.content}</Markdown>
                     ) : (
-                      <span className="flex items-center gap-2 text-[#525252]">
+                      <span className="flex items-center gap-2 text-[#8c8c8c]">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         {isTest ? "Running your prompt…" : "PromAI is thinking…"}
                       </span>
@@ -444,7 +444,7 @@ export default function PromaiChat() {
                       <button
                         onClick={() => handleCopy(m.id, m.content)}
                         title="Copy response"
-                        className="absolute -bottom-2.5 right-3 flex items-center gap-1 px-2 py-1 rounded-md bg-[#111111] border border-[#2a2a2a] text-[10px] text-[#a1a1a1] opacity-0 group-hover:opacity-100 hover:text-white transition-all"
+                        className="absolute -bottom-2.5 right-3 flex items-center gap-1 px-2 py-1 rounded-md bg-[#111111] border border-[#2a2a2a] text-xs text-[#a1a1a1] sm:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-white transition-all"
                       >
                         {copiedId === m.id ? (
                           <>
@@ -494,16 +494,16 @@ export default function PromaiChat() {
               }
               rows={1}
               maxLength={MAX_CHARS + 100}
-              className="w-full bg-[#0a0a0a] border border-[#2a2a2a] text-[#f5f5f5] rounded-xl p-3.5 pr-28 min-h-[48px] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a] resize-none overflow-hidden text-sm leading-relaxed"
+              className="w-full bg-[#0a0a0a] border border-[#2a2a2a] text-[#f5f5f5] rounded-xl p-3.5 pr-28 min-h-[48px] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#8c8c8c] resize-none overflow-hidden text-sm leading-relaxed"
             />
             <div className="absolute bottom-2.5 right-2.5 flex items-center gap-2">
               <span
-                className={`text-[10px] tabular-nums ${
+                className={`text-xs tabular-nums ${
                   isOverLimit
                     ? "text-red-400"
                     : charsLeft < 200
                       ? "text-amber-400/80"
-                      : "text-[#3a3a3a]"
+                      : "text-[#8c8c8c]"
                 }`}
               >
                 {input.length}/{MAX_CHARS}
@@ -528,7 +528,7 @@ export default function PromaiChat() {
               )}
             </div>
           </div>
-          <p className="mt-2 text-[10px] text-[#3a3a3a]">
+          <p className="mt-2 text-xs text-[#8c8c8c]">
             PromAI can make mistakes. Verify important information.
           </p>
         </div>

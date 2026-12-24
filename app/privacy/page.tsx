@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
           <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-3">
             Privacy Policy
           </h1>
-          <p className="text-sm text-[#525252]">Last Updated: {LAST_UPDATED}</p>
+          <p className="text-sm text-[#8c8c8c]">Last Updated: {LAST_UPDATED}</p>
         </header>
 
         <article className="prose prose-invert max-w-none prose-headings:text-white prose-headings:tracking-tight prose-h2:text-xl prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-base prose-h3:mt-6 prose-h3:mb-2 prose-p:text-[#a1a1a1] prose-li:text-[#a1a1a1] prose-strong:text-white prose-a:text-blue-400 prose-hr:border-[#2a2a2a] prose-blockquote:border-l-blue-500/40 prose-blockquote:text-[#a1a1a1]">

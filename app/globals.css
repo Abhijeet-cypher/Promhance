@@ -11,7 +11,7 @@
   --border-subtle: #1f1f1f;
   --text-primary: #f5f5f5;
   --text-secondary: #a1a1a1;
-  --text-muted: #525252;
+  --text-muted: #8c8c8c;
   --accent-white: #ffffff;
 
   /* Electric blue accent */
@@ -43,7 +43,7 @@ html {
 body {
   background: var(--bg-base);
   color: var(--text-primary);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
   /* Firefox scrollbar */
   scrollbar-color: #2a2a2a #111111;
   scrollbar-width: thin;
@@ -147,12 +147,6 @@ a.btn-cta:hover {
   opacity: 0;
 }
 
-/* shimmer — used by mode selector active state */
-@keyframes shimmer {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(300%); }
-}
-
 /* ─── Scroll Reveal ─── */
 .reveal-on-scroll {
   opacity: 0;
@@ -166,59 +160,6 @@ a.btn-cta:hover {
   transform: translateY(0);
 }
 
-/* ─── Button Shimmer ─── */
-@keyframes btn-shimmer {
-  0% {
-    transform: translateX(-100%) skewX(-15deg);
-  }
-  100% {
-    transform: translateX(300%) skewX(-15deg);
-  }
-}
-
-.btn-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.25) 50%,
-    transparent 100%
-  );
-  width: 50%;
-  animation: btn-shimmer 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  border-radius: inherit;
-}
-
-/* ─── Grain Texture Overlay ─── */
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0) }
-  10%       { transform: translate(-3%, -8%) }
-  30%       { transform: translate(2%, -12%) }
-  50%       { transform: translate(8%, 6%) }
-  70%       { transform: translate(5%, 3%) }
-  90%       { transform: translate(-1%, 5%) }
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  top: -50%;
-  left: -50%;
-  right: -50%;
-  bottom: -50%;
-  width: 200%;
-  height: 200%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-  opacity: 0.022;
-  pointer-events: none;
-  z-index: 9998;
-  animation: grain 8s steps(10) infinite;
-}
-
 /* ─── Scrollbar Hide ─── */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -226,20 +167,6 @@ body::after {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
-}
-
-/* ─── Trust Strip: Mobile Marquee Ticker ─── */
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 18s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
 }
 
 /* ─── Slider (mono-slider) ─── */
@@ -304,61 +231,83 @@ input[type="range"].mono-slider::-moz-range-thumb {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
 }
 
-.btn-primary {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  height: 2.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  background-color: #3b82f6;
-  color: white;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: all 200ms;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
-}
-.btn-primary:hover {
-  background-color: #60a5fa;
-  box-shadow: 0 0 28px rgba(59, 130, 246, 0.4);
-}
-.btn-primary:active {
-  transform: scale(0.98);
-}
-.btn-primary:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.btn-primary:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5), 0 0 0 4px #111111;
+/* In the components layer so utilities such as `w-auto` can override them. */
+@layer components {
+  /* White on this blue is 5.2:1, so button labels stay readable. */
+  .btn-primary {
+    width: 100%;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: #2563eb;
+    color: white;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: background-color 150ms, transform 150ms;
+  }
+  .btn-secondary {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 0.625rem;
+    background-color: #2563eb;
+    color: white;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: background-color 150ms, transform 150ms;
+  }
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    background-color: #1d4ed8;
+  }
+  .btn-primary:active,
+  .btn-secondary:active {
+    transform: scale(0.98);
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    background-color: #1f2937;
+    color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+  }
 }
 
-.btn-secondary {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  height: 2rem;
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
-  border-radius: 0.5rem;
-  background-color: #3b82f6;
-  color: white;
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition: all 200ms;
-  box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+/* ─── Keyboard focus: one visible ring everywhere ─── */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
 }
-.btn-secondary:hover {
-  background-color: #60a5fa;
+
+/* ─── Reduced motion: show the end state straight away ─── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+  }
 }
-.btn-secondary:active {
-  transform: scale(0.98);
-}
-.btn-secondary:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+
+/* Without JavaScript nothing would ever add .in-view. */
+@media (scripting: none) {
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+  }
 }
