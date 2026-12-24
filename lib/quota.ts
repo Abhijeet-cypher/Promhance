@@ -70,12 +70,12 @@ function deny(
       : `You've used all ${limit} PromAI messages on the ${TIER_LABEL[ent.tier]} plan this month. Resets ${reset}.`;
   } else if (code === "upgrade_required") {
     message = anon
-      ? `${kind === "refine" ? "Refinements" : "Detail Mode"} need a free account. Sign in to unlock it.`
-      : `${kind === "refine" ? "Refinements" : "Detail Mode"} are not included in your plan.`;
+      ? `${kind === "refine" ? "Refinements" : "High depth runs"} need a free account. Sign in to unlock them.`
+      : `${kind === "refine" ? "Refinements" : "High depth runs"} are not included in your plan.`;
   } else if (kind === "refine") {
     message = `You've used all ${limit} refinements on the ${TIER_LABEL[ent.tier]} plan this month. Resets ${reset}.`;
   } else if (kind === "detail") {
-    message = `You've used all ${limit} Detail Mode runs this month. Switch to a lower intensity, or upgrade. Resets ${reset}.`;
+    message = `You've used all ${limit} High depth runs this month. Switch to a lower depth, or upgrade. Resets ${reset}.`;
   } else if (anon) {
     message = `You've used all ${limit} free enhancements this month. Sign in for a free account to get more. Resets ${reset}.`;
   } else {

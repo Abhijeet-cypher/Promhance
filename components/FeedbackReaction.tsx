@@ -87,7 +87,7 @@ export default function FeedbackReaction({ promptId, onDismiss }: Props) {
   const showCommentStep = status === "reacted";
 
   return (
-    <div className="border-b border-[#1f1f1f] bg-blue-500/[0.04] px-5 sm:px-6 py-3 animate-fade-in-up">
+    <div className="border-b border-[#262626] bg-blue-500/[0.04] px-4 py-3 sm:px-5 animate-fade-in-up">
       {showCommentStep ? (
         commentStatus === "done" ? (
           <div className="flex items-center gap-2 text-xs text-blue-300">
@@ -108,7 +108,7 @@ export default function FeedbackReaction({ promptId, onDismiss }: Props) {
                 }}
                 maxLength={1000}
                 placeholder="Anything that stood out? (optional)"
-                className="flex-1 min-w-0 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-xs text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a]"
+                className="flex-1 min-w-0 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-3 py-1.5 text-xs text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#8c8c8c]"
               />
               <button
                 onClick={sendComment}
@@ -127,7 +127,7 @@ export default function FeedbackReaction({ promptId, onDismiss }: Props) {
               </button>
               <button
                 onClick={onDismiss}
-                className="text-[11px] text-[#525252] hover:text-[#a1a1a1] transition-colors shrink-0"
+                className="text-xs text-[#8c8c8c] hover:text-[#a1a1a1] transition-colors shrink-0"
               >
                 Skip
               </button>
@@ -161,13 +161,13 @@ export default function FeedbackReaction({ promptId, onDismiss }: Props) {
           </div>
 
           {status === "error" && (
-            <span className="text-[11px] text-red-400">Couldn&apos;t save — tap again</span>
+            <span className="text-xs text-red-400">Couldn&apos;t save — tap again</span>
           )}
 
           <button
             onClick={onDismiss}
             aria-label="Dismiss feedback"
-            className="ml-auto w-6 h-6 flex items-center justify-center rounded-md text-[#525252] hover:text-white hover:bg-white/5 transition-colors"
+            className="ml-auto w-6 h-6 flex items-center justify-center rounded-md text-[#8c8c8c] hover:text-white hover:bg-white/5 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>

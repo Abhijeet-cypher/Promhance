@@ -93,7 +93,7 @@ function ActiveAdSlot({
         </div>
       ) : (
         <>
-          <span className="block h-8 text-center text-[11px] leading-8 text-[#737373]">
+          <span className="block h-8 text-center text-xs leading-8 text-[#737373]">
             Advertisement
           </span>
           {visibility === "show" && (

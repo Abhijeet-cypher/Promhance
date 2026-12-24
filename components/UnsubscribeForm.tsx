@@ -86,13 +86,13 @@ export default function UnsubscribeForm({
       <div className="space-y-2">
         <label
           htmlFor="unsubscribe-email"
-          className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]"
+          className="text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]"
         >
           Email address
         </label>
         <div className="relative">
           <Mail
-            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525252]"
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8c8c8c]"
             strokeWidth={1.75}
           />
           <input
@@ -104,7 +104,7 @@ export default function UnsubscribeForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] py-2.5 pl-10 pr-4 text-sm text-[#f5f5f5] transition-all placeholder:text-[#3a3a3a] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 read-only:opacity-70"
+            className="w-full rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] py-2.5 pl-10 pr-4 text-sm text-[#f5f5f5] transition-all placeholder:text-[#8c8c8c] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40 read-only:opacity-70"
           />
         </div>
       </div>
@@ -141,7 +141,7 @@ export default function UnsubscribeForm({
         )}
       </button>
 
-      <p className="mt-4 text-center text-xs text-[#525252]">
+      <p className="mt-4 text-center text-xs text-[#8c8c8c]">
         Changed your mind? Manage your preference from the site footer.
       </p>
     </form>

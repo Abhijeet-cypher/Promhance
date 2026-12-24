@@ -1,5 +1,6 @@
 import PromptEnhancer from "@/components/PromptEnhancer";
-import RecognitionBadge from "@/components/RecognitionBadge";
+import ToolHero from "@/components/ToolHero";
+import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import { breadcrumbSchema } from "@/lib/schema";
 import { Metadata } from 'next';
@@ -65,40 +66,17 @@ const FAQS = [
 
 export default function MidjourneyPage() {
   return (
-    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-white/20 pt-24">
+    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-white/20 pt-16">
       {/* Monochrome grid overlay */}
       <div className="fixed inset-0 bg-grid-overlay pointer-events-none z-0" />
 
       <div className="relative z-10 w-full flex flex-col items-center flex-grow mb-12">
-        <div className="w-full max-w-[1400px] mx-auto px-6 sm:px-10">
-          {/* Header area */}
-          <div className="mb-6 sm:mb-10 text-center space-y-4 pt-12 sm:pt-16">
-            <h1
-              className="animate-fade-in-up text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white"
-              style={{ animationDelay: "0ms" }}
-            >
-              Midjourney Prompt Generator
-            </h1>
-
-            <p
-              className="animate-fade-in-up max-w-lg mx-auto text-base sm:text-lg text-[#a1a1a1] leading-relaxed"
-              style={{ animationDelay: "140ms" }}
-            >
-              Generate breathtaking AI art. Describe your vision, and we&apos;ll instantly format it with the optimal lighting, camera parameters, and aesthetic tags Midjourney loves.
-            </p>
-            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
-              <RecognitionBadge />
-            </div>
-          </div>
-
-          {/* Enhancer Component */}
-          <div
-            className="animate-fade-in-up pb-4"
-            style={{ animationDelay: "280ms" }}
-          >
-            <PromptEnhancer defaultMode="Image Generation" />
-          </div>
-        </div>
+        <ToolHero
+          title="Midjourney Prompt Generator"
+          intro={<>Generate breathtaking AI art. Describe your vision, and we&apos;ll instantly format it with the optimal lighting, camera parameters, and aesthetic tags Midjourney loves.</>}
+        >
+          <PromptEnhancer defaultMode="Image Generation" />
+        </ToolHero>
 
         {/* ── FAQ ── */}
         <div className="w-full max-w-5xl mx-auto px-6 sm:px-10 py-16 sm:py-24 border-t border-[#1a1a1a]">
@@ -110,25 +88,8 @@ export default function MidjourneyPage() {
               Everything you need to know about the Midjourney Prompt Generator.
             </p>
           </div>
-          <div className="space-y-3 max-w-3xl mx-auto">
-            {FAQS.map((faq) => (
-              <div
-                key={faq.q}
-                className="rounded-2xl bg-[#111111] border border-[#2a2a2a] hover:border-[#2f2f2f] hover:bg-[#131313] transition-all duration-200 p-6 sm:p-7"
-              >
-                <div className="flex gap-4">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mt-0.5">
-                    <span className="text-[11px] font-bold text-blue-400 leading-none">Q</span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base sm:text-lg font-semibold text-white mb-3 leading-snug">
-                      {faq.q}
-                    </h3>
-                    <p className="text-base text-[#a1a1a1] leading-relaxed">{faq.a}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="mx-auto max-w-3xl">
+            <Faq items={FAQS} />
           </div>
         </div>
       </div>

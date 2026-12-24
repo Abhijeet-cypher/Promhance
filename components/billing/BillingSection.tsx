@@ -162,7 +162,7 @@ export default function BillingSection() {
           </p>
         </div>
       ) : data.usage && (
-        <p className="text-xs text-[#525252]">
+        <p className="text-xs text-[#8c8c8c]">
           {data.usage.limit} enhancements per month
           {data.usage.used > 0 ? ` · ${data.usage.used} used this period` : ""}
         </p>

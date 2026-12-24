@@ -1,277 +1,172 @@
-import PromptEnhancer from "@/components/PromptEnhancer";
-import TrustStrip from "@/components/TrustStrip";
-import RecognitionBadge from "@/components/RecognitionBadge";
-import AICompatibility from "@/components/AICompatibility";
 import Link from "next/link";
+import PromptEnhancer from "@/components/PromptEnhancer";
+import ToolHero from "@/components/ToolHero";
+import AICompatibility from "@/components/AICompatibility";
+import ExampleShowcase from "@/components/ExampleShowcase";
+import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
-import { brandify } from "@/components/Brand";
-import ScrollReveal from "@/components/ScrollReveal";
-import { Brain, Palette, Code, PenTool, Megaphone, Clapperboard, Zap, Target, Unlock } from "lucide-react";
+import { PLAN_LIMITS } from "@/lib/plans";
 
-/* ─── Reusable section header ─── */
-function SectionHeader({
-  overline, heading, sub
-}: { overline: string; heading: string; sub: string }) {
-  return (
-    <div className="text-center mb-12 sm:mb-16">
-      <span className="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-blue-400 mb-3">
-        {brandify(overline)}
-      </span>
-      <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
-        {brandify(heading)}
-      </h2>
-      <p className="text-[#a1a1a1] max-w-xl mx-auto text-base leading-relaxed">
-        {sub}
-      </p>
-    </div>
-  );
-}
-
-const USE_CASES = [
-  { icon: Brain,       label: "ChatGPT" },
-  { icon: Palette,     label: "Image Generation" },
-  { icon: Code,        label: "Coding" },
-  { icon: PenTool,     label: "Blog Writing" },
-  { icon: Megaphone,   label: "Marketing" },
-  { icon: Clapperboard,label: "Content Creation" },
+const DEPTHS = [
+  {
+    name: "Low",
+    body: "Fixes grammar and clarity, and stays close to your own words.",
+    when: "Your prompt is nearly there.",
+  },
+  {
+    name: "Medium",
+    body: "Adds the subject, context, format and limits an AI needs to give a useful answer.",
+    when: "Most of the time. This is the default.",
+  },
+  {
+    name: "High",
+    body: "Spells out every part: role, steps, edge cases and what a good result looks like.",
+    when: "The result has to be right first time.",
+  },
 ];
 
-const FEATURES = [
-  {
-    icon: Zap,
-    title: "10× Faster PromptOps",
-    desc: "Stop spending minutes crafting the perfect prompt. Type a rough idea and get a production-ready prompt optimized for any AI.",
-  },
-  {
-    icon: Target,
-    title: "Data-Driven Prompting",
-    desc: "Structured prompts with context, constraints, and formatting instructions consistently produce higher quality, predictable responses.",
-  },
-  {
-    icon: Unlock,
-    title: "The Ultimate Prompt Enhancer",
-    desc: "Start for free with no account or credit card. Monthly limits apply, and Pro and Power plans bring higher limits. Enhance prompts with professional prompt engineering frameworks right away.",
-  },
+const START_FROM = [
+  { have: "I have an idea, but no prompt", use: "Prompt Generator", href: "/ai-prompt-generator" },
+  { have: "My prompt gives poor answers", use: "Prompt Improver", href: "/prompt-improver" },
+  { have: "I want to make a picture", use: "Image Prompt Enhancer", href: "/image-prompt-enhancer" },
+  { have: "I'm planning a video", use: "YouTube Prompt Generator", href: "/youtube-prompt-generator" },
+  { have: "I want to test a prompt", use: "PromAI", href: "/promai" },
+  { have: "I'm just looking for ideas", use: "Viral Prompts", href: "/viral-prompts" },
+];
+
+const { anonymous, free } = PLAN_LIMITS;
+const ALLOWANCES = [
+  { label: "Enhancements a month", anonymous: anonymous.enhancementsPerMonth, free: free.enhancementsPerMonth },
+  { label: "At High depth", anonymous: anonymous.detailPerMonth, free: free.detailPerMonth },
+  { label: "One-click refinements", anonymous: anonymous.refinePerMonth, free: free.refinePerMonth },
+  { label: "Deep research runs", anonymous: anonymous.researchPerMonth, free: free.researchPerMonth },
+  { label: "PromAI messages", anonymous: anonymous.promaiPerMonth, free: free.promaiPerMonth },
 ];
 
 const FAQS = [
   {
-    q: "What is an AI Prompt Enhancer?",
-    a: "An AI Prompt Enhancer is a tool that takes a simple idea and restructures it into a highly detailed, optimized prompt. Promhance uses proven prompt engineering frameworks to improve the quality of AI outputs automatically.",
+    q: "What is an AI prompt enhancer?",
+    a: "It is a tool that takes a simple idea and rewrites it as a clear, detailed prompt. Promhance adds what is usually missing, such as context, limits and the format you want back, so the AI has less to guess.",
   },
   {
     q: "Which AI models work with Promhance?",
-    a: "Promhance generates prompts optimized for ChatGPT, Claude, Gemini, Midjourney, and most modern LLMs. It is designed to be the ultimate PromptOps tool for any AI workflow.",
+    a: "The prompts are plain text, so you can paste them into ChatGPT, Claude, Gemini, Midjourney and most other AI tools. Pick the prompt type that matches what you are making.",
   },
   {
     q: "Is Promhance free to use?",
-    a: "Yes. You can start generating production-ready prompts for free, with no credit card and no account required. Free usage has monthly limits, and paid Pro and Power plans with higher limits are coming soon.",
+    a: "Yes. You can start for free, with no credit card and no account. Free use has monthly limits, and a free account raises them. The pricing page shows the Pro and Power plans.",
   },
   {
-    q: "What is PromptOps and how does Promhance help?",
-    a: "PromptOps refers to the professional lifecycle management and optimization of AI prompts. Promhance acts as your first layer of PromptOps by ensuring every prompt is structurally sound, contextual, and formatted for maximum AI comprehension.",
+    q: "Why are parts of my prompt highlighted?",
+    a: "Those are details only you know, such as a name, price or date. Promhance leaves a blank instead of making something up, and gives you a box to fill in for each one.",
+  },
+  {
+    q: "What is PromptOps?",
+    a: "PromptOps means managing prompts like any other working material: writing them well, keeping versions and improving them over time. Promhance covers the first steps, with clear prompts, one-click refinements and a history of each version.",
   },
 ];
 
+const SECTION = "mx-auto w-full max-w-5xl px-4 py-20 sm:px-10 sm:py-28";
+const H2 = "max-w-2xl text-balance text-3xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-[2.5rem]";
+const LEAD = "mt-4 max-w-xl text-pretty text-base leading-relaxed text-[#a1a1a1] sm:text-lg";
+
 export default function Home() {
   return (
-    <main className="relative min-h-screen flex flex-col items-center overflow-hidden bg-[#0a0a0a] text-[#f5f5f5] selection:bg-blue-500/20 pt-24">
+    <main className="relative flex min-h-screen flex-col items-center overflow-hidden bg-[#0a0a0a] pt-16 text-[#f5f5f5] selection:bg-blue-500/30">
+      <ToolHero
+        title="Turn a rough idea into a prompt that works"
+        intro="Promhance is a free AI prompt enhancer for ChatGPT, Claude, Gemini and Midjourney. No account needed."
+      >
+        <PromptEnhancer />
+      </ToolHero>
 
-      {/* Subtle monochrome grid */}
-      <div className="fixed inset-0 bg-grid-overlay pointer-events-none z-0" />
+      <AICompatibility />
 
-      <div className="relative z-10 w-full flex flex-col items-center flex-grow">
+      <section className="mx-auto w-full max-w-[1400px] px-4 py-20 sm:px-10 sm:py-28">
+        <h2 className={H2}>One sentence in, a full prompt out</h2>
+        <p className={`${LEAD} mb-8`}>
+          These are unedited results from our Prompt Generator. The highlighted parts are details only you know, so it
+          asks you for them instead of guessing.
+        </p>
+        <ExampleShowcase />
+      </section>
 
-        {/* ── Hero ── */}
-        <div className="w-full max-w-[1400px] mx-auto px-6 sm:px-10">
-          <div className="mb-6 sm:mb-10 text-center space-y-4 pt-12 sm:pt-16">
-            <h1
-              className="animate-fade-in-up text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight"
-              style={{ animationDelay: "0ms" }}
-            >
-              <span className="text-white">Prom</span>
-              <span className="text-blue-400">hance</span>
-              <span className="sr-only"> — AI Prompt Enhancer &amp; Prompt Engineering Workspace</span>
-            </h1>
-            <p
-              className="animate-fade-in-up max-w-lg mx-auto text-base sm:text-lg text-[#a1a1a1] leading-relaxed"
-              style={{ animationDelay: "140ms" }}
-            >
-              Transform rough ideas into masterfully engineered AI prompts — in seconds.
-            </p>
-            <div className="animate-fade-in-up pt-2" style={{ animationDelay: "210ms" }}>
-              <RecognitionBadge />
-            </div>
-          </div>
-
-          {/* ── Enhancer Tool ── */}
-          <div
-            className="animate-fade-in-up pb-4"
-            style={{ animationDelay: "280ms" }}
-          >
-            <PromptEnhancer />
-          </div>
-
-          {/* ── Trust Strip ── */}
-          <div
-            className="animate-fade-in-up"
-            style={{ animationDelay: "420ms" }}
-          >
-            <TrustStrip />
-          </div>
+      <section className="w-full border-y border-[#1f1f1f] bg-[#0f0f0f]">
+        <div className={SECTION}>
+          <h2 className={H2}>You decide how much changes</h2>
+          <p className={LEAD}>Enhancement depth sets how far Promhance goes beyond what you wrote.</p>
+          <dl className="mt-12">
+            {DEPTHS.map((d) => (
+              <div
+                key={d.name}
+                className="grid gap-x-10 gap-y-2 border-t border-[#2a2a2a] py-6 sm:grid-cols-[8rem_minmax(0,3fr)_minmax(0,2fr)]"
+              >
+                <dt className="text-xl font-semibold text-white">{d.name}</dt>
+                <dd className="text-base leading-relaxed text-[#d4d4d4]">{d.body}</dd>
+                <dd className="text-base leading-relaxed text-[#a1a1a1]">{d.when}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
+      </section>
 
-        {/* ═══ AI Compatibility — full-width section, sits immediately below hero ═══ */}
-        <AICompatibility />
-
-        {/* ── Below-fold sections ── */}
-        <div className="w-full max-w-5xl mx-auto px-6 sm:px-10">
-
-          {/* ═══ How It Works ═══ */}
-          <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
-            <ScrollReveal>
-              <SectionHeader
-                overline="How It Works"
-                heading="Three steps to better AI results"
-                sub="You don't need to be a prompt engineer. Give us a rough idea and we'll take it from there."
-              />
-            </ScrollReveal>
-
-            <div className="grid sm:grid-cols-3 gap-5 sm:gap-6 relative">
-              {/* Connector line on desktop */}
-              <div className="hidden sm:block absolute top-9 left-[calc(33.33%+12px)] right-[calc(33.33%+12px)] h-px bg-gradient-to-r from-blue-500/20 via-blue-500/40 to-blue-500/20 -z-10" />
-
-              {[
-                { n: "01", title: "Enter Your Idea", desc: "Write a simple sentence or rough prompt describing what you want the AI to generate." },
-                { n: "02", title: "Enhance the Prompt", desc: "Promhance restructures and expands your idea into a precise, structured prompt with clear instructions." },
-                { n: "03", title: "Use With Any AI", desc: "Copy and paste the optimized prompt into ChatGPT, Claude, Midjourney, or any other AI tool you use." },
-              ].map((step, i) => (
-                <ScrollReveal key={step.n} delay={i * 120}>
-                  <div className="relative p-7 rounded-2xl card-interactive  overflow-hidden">
-                    {/* Large watermark number */}
-                    <span className="absolute -bottom-2 right-4 text-7xl font-black text-white/[0.03] select-none leading-none pointer-events-none">
-                      {step.n}
-                    </span>
-                    {/* Step badge */}
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center mb-5">
-                      <span className="text-blue-400 font-bold text-xs tracking-wider">{step.n}</span>
-                    </div>
-                    <h3 className="text-lg font-semibold text-white mb-2.5 tracking-tight">{step.title}</h3>
-                    <p className="text-base text-[#a1a1a1] leading-relaxed">{step.desc}</p>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-            <p className="mt-8 text-center text-base text-[#a1a1a1] leading-relaxed">
-              Starting from nothing? Use the{" "}
-              <Link href="/ai-prompt-generator" className="text-blue-400 hover:text-blue-300 underline underline-offset-4">
-                AI prompt generator
+      <section className={SECTION}>
+        <h2 className={H2}>Starting from somewhere else?</h2>
+        <p className={LEAD}>There is a tool for each starting point, and they all share one history.</p>
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+          {START_FROM.map((s) => (
+            <li key={s.href}>
+              <Link
+                href={s.href}
+                className="block h-full rounded-2xl border border-[#262626] bg-[#111111] px-5 py-5 transition-colors hover:border-[#4a4a4a] hover:bg-[#161616]"
+              >
+                <span className="block text-lg font-medium text-white">{s.have}</span>
+                <span className="mt-1 block text-base text-blue-400">{s.use}</span>
               </Link>
-              . Already have a prompt that isn&apos;t working? Try the{" "}
-              <Link href="/prompt-improver" className="text-blue-400 hover:text-blue-300 underline underline-offset-4">
-                AI prompt improver
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="w-full border-y border-[#1f1f1f] bg-[#0f0f0f]">
+        <div className={`${SECTION} grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16`}>
+          <div>
+            <h2 className={H2}>Free to start, more when you sign in</h2>
+            <p className={LEAD}>A free account also keeps your history in sync across devices.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/login" className="btn-secondary">
+                Create a free account
               </Link>
-              .
-            </p>
-          </section>
-
+              <Link href="/pricing" className="text-base font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300">
+                See paid plans
+              </Link>
+            </div>
+          </div>
+          <table className="w-full self-start text-left text-base">
+            <thead>
+              <tr className="border-b border-[#2a2a2a] text-sm text-[#a1a1a1]">
+                <th scope="col" className="pb-3 font-normal">What you get</th>
+                <th scope="col" className="pb-3 pl-4 text-right font-normal">No account</th>
+                <th scope="col" className="pb-3 pl-4 text-right font-normal">Free account</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ALLOWANCES.map((row) => (
+                <tr key={row.label} className="border-b border-[#2a2a2a]">
+                  <th scope="row" className="py-4 font-normal text-[#d4d4d4]">{row.label}</th>
+                  <td className="py-4 pl-4 text-right tabular-nums text-[#a1a1a1]">{row.anonymous || "None"}</td>
+                  <td className="py-4 pl-4 text-right font-semibold tabular-nums text-white">{row.free}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        {/* ── Remaining below-fold sections ── */}
-        <div className="w-full max-w-5xl mx-auto px-6 sm:px-10">
-
-          {/* ═══ Use Cases ═══ */}
-          <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
-            <ScrollReveal>
-              <SectionHeader
-                overline="Use Cases"
-                heading="One tool, every AI workflow"
-                sub="From text to images, code to marketing — Promhance enhances prompts for every major AI category."
-              />
-            </ScrollReveal>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-              {USE_CASES.map(({ icon: Icon, label }, i) => (
-                <ScrollReveal key={label} delay={i * 60}>
-                  <div className="group flex flex-col items-center justify-center gap-4 py-8 px-4 rounded-2xl bg-[#111111] border border-[#2a2a2a] hover:bg-[#141414] hover:border-[#3a3a3a] hover:-translate-y-1 hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)] transition-all duration-300 text-center cursor-default">
-                    <div className="w-12 h-12 rounded-xl bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center group-hover:bg-blue-500/10 group-hover:border-blue-500/25 transition-all duration-300">
-                      <Icon
-                        className="w-5 h-5 text-[#525252] group-hover:text-blue-400 transition-colors duration-300"
-                        strokeWidth={1.5}
-                      />
-                    </div>
-                    <span className="text-sm font-medium text-[#a1a1a1] group-hover:text-white transition-colors leading-tight">
-                      {label}
-                    </span>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </section>
-
-          {/* ═══ Why Promhance ═══ */}
-          <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
-            <ScrollReveal>
-              <SectionHeader
-                overline="Why Promhance"
-                heading="Built for people who use AI every day"
-                sub="Promhance removes the trial-and-error from prompt writing so you can focus on what matters."
-              />
-            </ScrollReveal>
-
-            <div className="grid sm:grid-cols-3 gap-5 sm:gap-6">
-              {FEATURES.map(({ icon: Icon, title, desc }, i) => (
-                <ScrollReveal key={title} delay={i * 120}>
-                  <div className="p-7 sm:p-8 rounded-2xl card-interactive  h-full space-y-5 group">
-                    <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/15 transition-colors duration-300">
-                      <Icon className="w-5 h-5 text-blue-400" strokeWidth={1.5} />
-                    </div>
-                    <div className="space-y-2.5">
-                      <h3 className="text-lg font-semibold text-white tracking-tight">{title}</h3>
-                      <p className="text-base text-[#a1a1a1] leading-relaxed">{desc}</p>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </section>
-
-          {/* ═══ FAQ ═══ */}
-          <section className="py-16 sm:py-28 border-t border-[#1a1a1a]">
-            <ScrollReveal>
-              <SectionHeader
-                overline="FAQ"
-                heading="Frequently asked questions"
-                sub="Everything you need to know about Promhance."
-              />
-            </ScrollReveal>
-
-            <div className="space-y-3 max-w-3xl mx-auto">
-              {FAQS.map((faq, i) => (
-                <ScrollReveal key={i} delay={i * 80}>
-                  <div className="rounded-2xl bg-[#111111] border border-[#2a2a2a] hover:border-[#2f2f2f] hover:bg-[#131313] transition-all duration-200 p-6 sm:p-7">
-                    <div className="flex gap-4">
-                      {/* Q badge */}
-                      <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mt-0.5">
-                        <span className="text-[11px] font-bold text-blue-400 leading-none">Q</span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-base sm:text-lg font-semibold text-white mb-3 leading-snug">
-                          {faq.q}
-                        </h3>
-                        <p className="text-base text-[#a1a1a1] leading-relaxed">
-                          {faq.a}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-          </section>
-
-        </div>
-      </div>
+      <section className={`${SECTION} max-w-3xl`}>
+        <h2 className={`${H2} mb-8`}>Questions people ask</h2>
+        <Faq items={FAQS} />
+      </section>
 
       <script
         type="application/ld+json"
@@ -279,15 +174,12 @@ export default function Home() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": FAQS.map((faq) => ({
+            mainEntity: FAQS.map((faq) => ({
               "@type": "Question",
-              "name": faq.q,
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": faq.a
-              }
-            }))
-          })
+              name: faq.q,
+              acceptedAnswer: { "@type": "Answer", text: faq.a },
+            })),
+          }),
         }}
       />
 

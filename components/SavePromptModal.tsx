@@ -47,7 +47,7 @@ export default function SavePromptModal({ onClose }: { onClose: () => void }) {
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center rounded-md text-[#525252] hover:text-white hover:bg-white/5 transition-colors"
+          className="absolute top-4 right-4 w-7 h-7 flex items-center justify-center rounded-md text-[#8c8c8c] hover:text-white hover:bg-white/5 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -76,14 +76,14 @@ export default function SavePromptModal({ onClose }: { onClose: () => void }) {
           Continue with Google
         </button>
 
-        <Link href="/login" onClick={onClose} className="btn-primary btn-shimmer">
+        <Link href="/login" onClick={onClose} className="btn-primary">
           <LogIn className="w-4 h-4" />
           Sign up with email
         </Link>
 
         <button
           onClick={onClose}
-          className="w-full mt-3 py-2 text-xs text-[#525252] hover:text-[#a1a1a1] transition-colors"
+          className="w-full mt-3 py-2 text-xs text-[#8c8c8c] hover:text-[#a1a1a1] transition-colors"
         >
           Maybe later
         </button>

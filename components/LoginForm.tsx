@@ -177,17 +177,17 @@ export default function LoginForm() {
 
       <div className="my-6 flex items-center gap-3">
         <span className="h-px flex-1 bg-[#2a2a2a]" />
-        <span className="text-xs text-[#525252]">or</span>
+        <span className="text-xs text-[#8c8c8c]">or</span>
         <span className="h-px flex-1 bg-[#2a2a2a]" />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="email" className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">
+          <label htmlFor="email" className="text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]">
             Email
           </label>
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#525252]" strokeWidth={1.75} />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8c8c8c]" strokeWidth={1.75} />
             <input
               id="email"
               type="email"
@@ -195,17 +195,17 @@ export default function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a]"
+              className="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#8c8c8c]"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="password" className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">
+          <label htmlFor="password" className="text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]">
             Password
           </label>
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#525252]" strokeWidth={1.75} />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8c8c8c]" strokeWidth={1.75} />
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -213,14 +213,14 @@ export default function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a]"
+              className="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#8c8c8c]"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#a1a1a1] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c8c8c] hover:text-[#a1a1a1] transition-colors"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" strokeWidth={1.75} />
@@ -278,7 +278,7 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={submitting || !configured || needsTerms}
-          className="btn-primary btn-shimmer disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -321,21 +321,21 @@ export default function LoginForm() {
         )}
       </div>
 
-      <p className="mt-6 text-center text-xs text-[#525252]">
+      <p className="mt-6 text-center text-xs text-[#8c8c8c]">
         Don&apos;t want an account?{" "}
-        <Link href="/" className="text-[#a1a1a1] hover:text-white transition-colors">
+        <Link href="/" className="text-[#a1a1a1] underline underline-offset-2 hover:text-white transition-colors">
           Keep enhancing anonymously
         </Link>{" "}
         — your history stays on this device.
       </p>
 
-      <p className="mt-3 text-center text-xs text-[#525252]">
+      <p className="mt-3 text-center text-xs text-[#8c8c8c]">
         By continuing, you agree to our{" "}
-        <Link href="/privacy" className="text-[#a1a1a1] hover:text-white transition-colors">
+        <Link href="/privacy" className="text-[#a1a1a1] underline underline-offset-2 hover:text-white transition-colors">
           Privacy Policy
         </Link>{" "}
         and{" "}
-        <Link href="/terms" className="text-[#a1a1a1] hover:text-white transition-colors">
+        <Link href="/terms" className="text-[#a1a1a1] underline underline-offset-2 hover:text-white transition-colors">
           Terms of Service
         </Link>
         .

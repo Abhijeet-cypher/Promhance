@@ -56,10 +56,7 @@ export default function NewsletterSignup() {
 
   return (
     <div>
-      <h3 className="mb-5 flex items-center gap-3 text-base font-semibold tracking-wide text-white">
-        <span className="h-px w-6 bg-blue-500/50" />
-        Newsletter
-      </h3>
+      <h2 className="mb-3 text-sm font-semibold text-white">Newsletter</h2>
 
       <p className="text-[#a1a1a1] text-sm leading-relaxed mb-4 max-w-xs">
         Prompt tips, product updates, and new features. Unsubscribe anytime.
@@ -68,7 +65,7 @@ export default function NewsletterSignup() {
       {user ? (
         <div className="space-y-3">
           {loadingPreference ? (
-            <div className="flex items-center gap-2 text-xs text-[#525252]">
+            <div className="flex items-center gap-2 text-xs text-[#8c8c8c]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Loading your preference…
             </div>

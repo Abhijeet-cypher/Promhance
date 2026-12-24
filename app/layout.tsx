@@ -80,7 +80,6 @@ export const metadata: Metadata = {
 };
 
 import Header from "@/components/Header";
-import CursorSpotlight from "@/components/CursorSpotlight";
 import { AuthProvider } from "@/components/AuthProvider";
 import FeatureAnnouncement from "@/components/FeatureAnnouncement";
 import ConsentSync from "@/components/ConsentSync";
@@ -188,7 +187,6 @@ export default function RootLayout({
             ])
           }}
         />
-        <CursorSpotlight />
         <AuthProvider>
           <Header />
           {children}

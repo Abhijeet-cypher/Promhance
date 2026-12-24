@@ -164,12 +164,12 @@ export default function ProfilePage() {
           <UserAvatar user={user} className="h-16 w-16 text-2xl" />
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold text-white">{getDisplayName(user)}</p>
-            <p className="truncate text-sm text-[#525252]">{profile?.email ?? user.email}</p>
+            <p className="truncate text-sm text-[#8c8c8c]">{profile?.email ?? user.email}</p>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">
+          <label className="text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]">
             Email
           </label>
           <input
@@ -182,7 +182,7 @@ export default function ProfilePage() {
         <div className="space-y-1.5">
           <label
             htmlFor="displayName"
-            className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]"
+            className="text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]"
           >
             Display name
           </label>
@@ -192,14 +192,14 @@ export default function ProfilePage() {
             onChange={(e) => setDisplayName(e.target.value)}
             maxLength={60}
             placeholder="How should we address you?"
-            className="w-full rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#3a3a3a] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40"
+            className="w-full rounded-xl border border-[#2a2a2a] bg-[#0a0a0a] px-4 py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#8c8c8c] focus:border-blue-500/50 focus:outline-none focus:ring-1 focus:ring-blue-500/40"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="country"
-            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#525252]"
+            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#8c8c8c]"
           >
             <Globe className="h-3.5 w-3.5" />
             Country
@@ -217,7 +217,7 @@ export default function ProfilePage() {
               </option>
             ))}
           </select>
-          <p className="text-xs text-[#525252]">
+          <p className="text-xs text-[#8c8c8c]">
             {profile?.countrySource === "self"
               ? "Set by you."
               : "Auto-detected from your location — correct it if it's wrong."}

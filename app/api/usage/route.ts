@@ -48,6 +48,11 @@ export async function GET(req: Request) {
         // False only when the plan has no refinements at all (signed out).
         allowed: !enforced || ent.unlimitedUsage || ent.limits.refinePerMonth > 0,
       },
+      detail: {
+        // High depth. False only when the plan has none at all (signed out).
+        allowed:
+          !enforced || admin.admin || ent.unlimitedUsage || ent.limits.detailPerMonth !== 0,
+      },
       research: {
         // Open to every tier (beta); a tier with a 0 limit would be locked.
         allowed: admin.admin || ent.unlimitedUsage || researchLimit > 0,

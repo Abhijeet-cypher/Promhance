@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useId, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import {
   Bot,
   Sparkles,
@@ -34,9 +34,6 @@ import {
   Brush,
   Laugh,
   Play,
-  Telescope,
-  LogIn,
-  ArrowRight,
   type LucideIcon,
 } from "lucide-react";
 import FeedbackReaction from "@/components/FeedbackReaction";
@@ -52,6 +49,7 @@ import { fillBlanks, findBlanks, type BlankValues } from "@/lib/prompt-blanks";
 import rehypePromptBlanks from "@/lib/rehype-prompt-blanks";
 import { LOAD_IDEA_EVENT, type Idea } from "@/lib/load-idea";
 import { saveTestPrompt } from "@/lib/test-prompt";
+import { ENHANCER_IDEAS } from "@/lib/tool-ideas";
 
 const QUICK_ACTION_ICONS: Record<string, LucideIcon> = {
   more_detail: Maximize2,
@@ -124,45 +122,98 @@ const INTENSITIES = [
   { id: "high",   label: "High",   desc: "Maximum specificity & depth" },
 ];
 
-const PLACEHOLDERS = [
-  "Write a YouTube script about AI tools for developers",
-  "Create a cinematic fantasy landscape with fog and mountains",
-  "Explain recursion to a 10-year-old using Lego bricks",
-  "Write a product description for a noise-cancelling smartwatch",
-];
-
-const GENERATOR_PLACEHOLDERS = [
-  "I need to email customers about a price increase",
-  "Plan a week of dinners my kids will actually eat",
-  "Help me prepare for a job interview at a small company",
-  "Make a poster for our school's spring fair",
-];
-
 /** Wording for the two versions of the tool. */
 const COPY = {
   enhance: {
-    inputLabel: "Your Prompt",
+    inputLabel: "Your rough prompt",
+    placeholder: "Type it the way you would say it. For example: write a product description for a noise-cancelling headset",
     generalDesc: "All-purpose enhancement",
     button: "Enhance Prompt",
     busyButton: "Enhancing…",
     busy: "Enhancing your prompt…",
     consent: "By enhancing",
     outputTitle: "Enhanced Prompt",
-    empty: "Enter your rough idea, pick a mode and depth, then hit",
-    error: "An error occurred while enhancing the prompt.",
+    error: "Something went wrong while enhancing your prompt.",
   },
   generate: {
     inputLabel: "What do you want AI to help with?",
+    placeholder: "For example: I need to email customers about a price increase",
     generalDesc: "Anything else",
     button: "Generate Prompt",
     busyButton: "Generating…",
     busy: "Writing your prompt…",
     consent: "By generating",
     outputTitle: "Your New Prompt",
-    empty: "Say what you want to get done, pick a type, then hit",
-    error: "Something went wrong while writing your prompt. Please try again.",
+    error: "Something went wrong while writing your prompt.",
   },
 };
+
+const CHIP =
+  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue-400";
+const CHIP_ON = "border-blue-500/70 bg-blue-500/15 font-medium text-white";
+const CHIP_OFF = "border-[#2e2e2e] text-[#c4c4c4] hover:border-[#4a4a4a] hover:text-white";
+const QUIET_BUTTON =
+  "inline-flex h-9 items-center gap-1.5 rounded-[0.625rem] border border-[#333] px-2.5 text-[0.8125rem] font-medium text-[#d4d4d4] transition-colors hover:border-[#4a4a4a] hover:text-white disabled:opacity-50";
+const VERSION_BUTTON =
+  "flex h-8 w-8 items-center justify-center rounded-lg text-[#d4d4d4] transition-colors hover:bg-[#2a2a2a] hover:text-white disabled:cursor-not-allowed disabled:opacity-30";
+
+type Platform = { name: string; url: (prompt: string) => string };
+
+const LLM_PLATFORMS: Platform[] = [
+  { name: "ChatGPT", url: (p) => `https://chatgpt.com/?q=${encodeURIComponent(p)}` },
+  { name: "Claude", url: () => "https://claude.ai/new" },
+  { name: "Perplexity", url: (p) => `https://www.perplexity.ai/?q=${encodeURIComponent(p)}` },
+  { name: "Gemini", url: () => "https://gemini.google.com/" },
+];
+
+const IMAGE_PLATFORMS: Platform[] = [
+  { name: "Midjourney", url: () => "https://www.midjourney.com/" },
+  { name: "DALL-E (ChatGPT)", url: (p) => `https://chatgpt.com/?q=${encodeURIComponent("Generate an image: " + p)}` },
+  { name: "Bing Image Creator", url: () => "https://www.bing.com/create" },
+];
+
+function platformsFor(mode: string): Platform[] {
+  if (mode === "Image Generation") return IMAGE_PLATFORMS;
+  if (mode === "General") return [...LLM_PLATFORMS, ...IMAGE_PLATFORMS];
+  return LLM_PLATFORMS;
+}
+
+const OUTPUT_COMPONENTS: Components = {
+  mark: ({ node, children }) => (
+    <mark
+      className={`rounded px-1 py-0.5 ${
+        node?.properties.dataFilled === "true" ? "bg-blue-500/20 text-blue-100" : "bg-amber-400/15 text-amber-200"
+      }`}
+    >
+      {children}
+    </mark>
+  ),
+  p: ({ children }) => <p className="mb-4 last:mb-0">{children}</p>,
+  strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+  h1: ({ children }) => <h3 className="mb-2 mt-6 text-lg font-semibold text-white first:mt-0">{children}</h3>,
+  h2: ({ children }) => <h3 className="mb-1.5 mt-6 text-base font-semibold text-white first:mt-0">{children}</h3>,
+  h3: ({ children }) => <h4 className="mb-1.5 mt-5 font-semibold text-white first:mt-0">{children}</h4>,
+  ul: ({ children }) => <ul className="mb-4 list-disc space-y-1.5 pl-5 marker:text-[#8c8c8c]">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-4 list-decimal space-y-1.5 pl-6 marker:text-[#a1a1a1]">{children}</ol>,
+  blockquote: ({ children }) => (
+    <blockquote className="my-4 border-l-2 border-[#3a3a3a] pl-4 text-[#a1a1a1]">{children}</blockquote>
+  ),
+  code: ({ children }) => (
+    <code className="rounded bg-[#0a0a0a] px-1.5 py-0.5 font-mono text-[0.8125rem] text-blue-200">{children}</code>
+  ),
+  pre: ({ children }) => (
+    <pre className="mb-4 overflow-x-auto rounded-xl bg-[#0a0a0a] p-4 [&>code]:p-0">{children}</pre>
+  ),
+  hr: () => <hr className="my-5 border-[#2a2a2a]" />,
+};
+
+/** An error whose message was written for the user by our own server. */
+class ServerNoteError extends Error {}
+
+function scrollToElement(el: HTMLElement) {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+}
 
 function estimateTokens(text: string) {
   return Math.round(text.trim().split(/\s+/).filter(Boolean).length * 1.33);
@@ -183,7 +234,11 @@ export default function PromptEnhancer({
   task?: "enhance" | "generate";
 }) {
   const copy = COPY[task];
-  const placeholders = task === "generate" ? GENERATOR_PLACEHOLDERS : PLACEHOLDERS;
+  const placeholder = copy.placeholder;
+  const draftKey = `promhance_draft_${task}`;
+  const fieldId = useId();
+  const resultRef = useRef<HTMLElement>(null);
+  const platformButtonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
@@ -197,12 +252,10 @@ export default function PromptEnhancer({
   const [activeVersion, setActiveVersion] = useState(1);
   const [loading, setLoading]           = useState(false);
   const [streaming, setStreaming]       = useState(false);
-  const [isMounted, setIsMounted]       = useState(false);
   const [mode, setMode]                 = useState(defaultMode);
   const [intensity, setIntensity]       = useState("medium");
   const [isCopied, setIsCopied]         = useState(false);
-  const [placeholderIdx, setPlaceholderIdx] = useState(0);
-  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
   const [hasTrackedInput, setHasTrackedInput] = useState(false);
   const [isPlatformMenuOpen, setIsPlatformMenuOpen] = useState(false);
   const [promptId, setPromptId] = useState<string | null>(null);
@@ -220,6 +273,7 @@ export default function PromptEnhancer({
   const [enhancementUsage, setEnhancementUsage] = useState<EnhancementUsage | null>(null);
   const [supporterBenefit, setSupporterBenefit] = useState(false);
   const [refineAllowed, setRefineAllowed] = useState<boolean | null>(null);
+  const [detailAllowed, setDetailAllowed] = useState<boolean | null>(null);
   const [researchNotes, setResearchNotes] = useState<ResearchNotes | null>(null);
   const [researchNotice, setResearchNotice] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -233,6 +287,7 @@ export default function PromptEnhancer({
       const data = await res.json();
       setSupporterBenefit(data?.supporterBenefit === true);
       if (typeof data?.refine?.allowed === "boolean") setRefineAllowed(data.refine.allowed);
+      if (typeof data?.detail?.allowed === "boolean") setDetailAllowed(data.detail.allowed);
       if (data?.research) setAccess(data.research as ResearchAccess);
       if (data?.enhancements) setEnhancementUsage(data.enhancements as EnhancementUsage);
     } catch {
@@ -288,30 +343,58 @@ export default function PromptEnhancer({
   // In the generator, filling in the details comes first. Refining waits until
   // the inputs are folded away, so nothing moves while someone is typing.
   const showRefine = task !== "generate" || blanks.length === 0 || !blanksOpen;
-  const refineLocked = task === "generate" && !user && refineAllowed === false;
+  const refineLocked = !user && refineAllowed === false;
+
+  // Keep the draft for this tab, so signing in or opening another page part way
+  // through never loses what someone typed. It stays in the browser.
+  const updateInput = useCallback(
+    (value: string) => {
+      setInput(value);
+      try {
+        if (value) sessionStorage.setItem(draftKey, value);
+        else sessionStorage.removeItem(draftKey);
+      } catch {
+        /* storage unavailable: the draft just isn't kept */
+      }
+    },
+    [draftKey]
+  );
 
   useEffect(() => {
-    const mountTimer = setTimeout(() => setIsMounted(true), 0);
-    const id = setInterval(() => setPlaceholderIdx(p => p + 1), 4000);
-    return () => {
-      clearTimeout(mountTimer);
-      clearInterval(id);
-    };
-  }, []);
+    if (new URLSearchParams(window.location.search).has("prompt")) return;
+    let draft: string | null = null;
+    try {
+      draft = sessionStorage.getItem(draftKey);
+    } catch {
+      /* storage unavailable */
+    }
+    // Deferred so it never overwrites text typed before hydration finished.
+    if (draft) queueMicrotask(() => setInput((current) => current || (draft as string)));
+  }, [draftKey]);
+
+  // Bring the result into view when a run starts: on phones it opens below.
+  const resultOpen = loading || !!limitInfo;
+  useEffect(() => {
+    if (!resultOpen) return;
+    const el = window.innerWidth < 1024 ? resultRef.current : rootRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.4) scrollToElement(el);
+  }, [resultOpen]);
 
   // Example cards on the page fill in the tool and select the matching type.
   useEffect(() => {
     const onLoadIdea = (event: Event) => {
       const { prompt, mode: ideaMode } = (event as CustomEvent<Idea>).detail;
-      setInput(prompt);
+      updateInput(prompt);
       setMode(ideaMode);
-      rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (rootRef.current) scrollToElement(rootRef.current);
       inputRef.current?.focus({ preventScroll: true });
       trackEvent("example_used", { mode: ideaMode });
     };
     window.addEventListener(LOAD_IDEA_EVENT, onLoadIdea);
     return () => window.removeEventListener(LOAD_IDEA_EVENT, onLoadIdea);
-  }, []);
+  }, [updateInput]);
 
   // Preload a historical prompt when arriving from /history (?prompt=<id>).
   useEffect(() => {
@@ -449,7 +532,7 @@ export default function PromptEnhancer({
       is_retry: regen,
     });
     
-    if (regen) setIsRegenerating(true);
+    setRunError(null);
     setLoading(true);
     setRateLimitNotice(null);
     setRefineError(null);
@@ -522,9 +605,9 @@ export default function PromptEnhancer({
       if (res.status === 503) {
         // Transient research outage: show the server's note inline.
         const limit = await res.json().catch(() => null);
-        throw new Error(
-          typeof limit?.error === "string" ? limit.error : "Enhancement failed"
-        );
+        throw typeof limit?.error === "string"
+          ? new ServerNoteError(limit.error)
+          : new Error("Enhancement failed");
       }
       if (!res.ok || !res.body) throw new Error("Enhancement failed");
 
@@ -585,27 +668,15 @@ export default function PromptEnhancer({
       setOutputMode(mode);
       // The limit modal is the message for 402 — don't echo an error into
       // the output panel on top of it.
-      if (shownInModal) {
-        setVersions([]);
-      } else {
-        const isLimit = err instanceof Error && err.message !== "Enhancement failed";
-        setVersions([
-          {
-            version_number: 1,
-            text: isLimit
-              ? (err as Error).message
-              : COPY[task].error,
-            action: "base",
-            action_label: null,
-          },
-        ]);
-        setActiveVersion(1);
+      setVersions([]);
+      if (!shownInModal) {
+        const fromServer = err instanceof ServerNoteError;
+        setRunError(fromServer ? err.message : COPY[task].error);
       }
     } finally {
       enhanceInFlight.current = false;
       setLoading(false);
       setStreaming(false);
-      setIsRegenerating(false);
       // Keep the "n left" counter in sync after a run (research or not).
       void refreshAccess();
     }
@@ -699,7 +770,7 @@ export default function PromptEnhancer({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = e.target.value;
-    setInput(val);
+    updateInput(val);
     if (!hasTrackedInput && val.length > 0) {
       trackEvent("input_started", { mode, intensity });
       setHasTrackedInput(true);
@@ -708,786 +779,611 @@ export default function PromptEnhancer({
 
   const wordCount  = output.trim() ? output.trim().split(/\s+/).filter(Boolean).length : 0;
   const tokenEst   = estimateTokens(output);
-  const charsLeft  = MAX_CHARS - input.length;
   const isOverLimit = input.length > MAX_CHARS;
-  const canEnhance = input.trim().length > 0 && !loading && !isOverLimit;
+  const canEnhance = input.trim().length > 0 && !loading && !streaming && !isOverLimit;
 
-  if (!isMounted) return null;
+  const busy = loading || streaming;
+  const ready = !!output && !busy;
+  // The result opens beside the text box once there is something to show.
+  const showResult = !!output || busy || !!limitInfo || !!runError;
+  const activeMode = MODES.find((m) => m.id === mode);
+  const firstVersion = versions[0]?.version_number ?? 1;
+  const lastVersion = versions[versions.length - 1]?.version_number ?? 1;
+  const highLocked = intensity === "high" && detailAllowed === false;
 
   return (
-    <div ref={rootRef} className="scroll-mt-28 w-full flex flex-col lg:flex-row gap-5 sm:gap-6 items-stretch justify-center lg:min-h-[700px]">
-
-
-      {/* ══════════════ INPUT PANEL ══════════════ */}
-      <div className="w-full lg:w-1/2">
-        <div className="bg-[#111111] border border-[#2a2a2a] hover:border-[#3a3a3a] rounded-2xl flex flex-col h-full min-h-[580px] lg:min-h-[640px] transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.4)] overflow-hidden">
-
-          {/* ── Section: Prompt Type ── */}
-          <div className="p-5 sm:p-6 border-b border-[#1f1f1f]">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#525252] mb-3">Prompt Type</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-2">
-              {MODES.map(({ id, icon: Icon, desc }) => {
-                const active = mode === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => {
-                      setMode(id);
-                      trackEvent("mode_selected", { mode: id });
-                    }}
-                    className={`group relative overflow-hidden text-left px-3 py-2.5 rounded-xl border transition-all duration-200 ${
-                      active
-                        ? "bg-blue-500/10 border-blue-500/40 shadow-[0_0_14px_rgba(59,130,246,0.1)]"
-                        : "bg-[#0a0a0a] border-[#2a2a2a] hover:border-[#3a3a3a] hover:bg-[#141414]"
-                    }`}
-                  >
-                    {active && (
-                      <span className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-blue-500/6 to-transparent -translate-x-full animate-[shimmer_2.5s_ease-in-out_infinite]" />
-                    )}
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Icon
-                        className={`w-3.5 h-3.5 shrink-0 transition-colors ${active ? "text-blue-400" : "text-[#525252] group-hover:text-[#a1a1a1]"}`}
-                        strokeWidth={2}
-                      />
-                      <span className={`text-xs font-semibold transition-colors ${active ? "text-blue-300" : "text-[#a1a1a1] group-hover:text-white"}`}>
-                        {id}
-                      </span>
-                    </div>
-                    <p className={`text-xs leading-tight transition-colors ${active ? "text-blue-400/70" : "text-[#525252]"}`}>
-                      {id === "General" ? copy.generalDesc : desc}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* The generator keeps to one choice: no depth or research settings. */}
-          {task === "enhance" && (<>
-          {/* ── Section: Enhancement Depth ── */}
-          <div className="px-5 sm:px-6 py-4 border-b border-[#1f1f1f]">
-            <div className="flex items-center justify-between mb-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">Enhancement Depth</p>
-              <span className="text-[10px] text-[#525252] italic">
-                {INTENSITIES.find(i => i.id === intensity)?.desc}
-              </span>
-            </div>
-            <div className="flex rounded-xl border border-[#2a2a2a] overflow-hidden bg-[#0a0a0a] p-0.5 gap-0.5">
-              {INTENSITIES.map(({ id, label }) => {
-                const active = intensity === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => {
-                      setIntensity(id);
-                      trackEvent("intensity_selected", { intensity: id });
-                    }}
-                    className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all duration-200 ${
-                      active
-                        ? "bg-blue-500/15 text-blue-300 shadow-[inset_0_1px_0_rgba(59,130,246,0.2)]"
-                        : "text-[#525252] hover:text-[#a1a1a1] hover:bg-white/3"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ── Section: Deep Research (beta) ── */}
-          <div id="deep-research" className="scroll-mt-28 px-5 sm:px-6 py-4 border-b border-[#1f1f1f]">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={researchOn}
-              onClick={toggleResearch}
-              className="group flex w-full items-center gap-3 text-left"
-            >
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                  researchOn
-                    ? "border-blue-500/40 bg-blue-500/15 text-blue-300"
-                    : "border-[#2a2a2a] bg-[#0a0a0a] text-[#525252] group-hover:text-[#a1a1a1]"
-                }`}
-              >
-                <Telescope className="h-4 w-4" strokeWidth={1.75} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-xs font-semibold text-white">
-                  Deep research
-                  <span className="rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-blue-300">
-                    Beta
-                  </span>
-                </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-[#525252]">
-                  Researches your topic first, then writes a more complete prompt.
-                </span>
-              </span>
-              <span
-                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-                  researchOn ? "bg-blue-500" : "bg-[#2a2a2a]"
-                } ${researchBlocked ? "opacity-60" : ""}`}
-              >
+    <div
+      ref={rootRef}
+      className={`mx-auto w-full scroll-mt-24 ${
+        showResult ? "grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6" : "max-w-[54rem]"
+      }`}
+    >
+      {/* ══════════════ COMPOSER ══════════════ */}
+      <div className="min-w-0">
+        <div className="rounded-2xl border border-[#333] bg-[#141414] shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)] transition-colors focus-within:border-blue-500/60">
+          {/* ── The prompt comes first ── */}
+          <div className="px-4 pt-4 sm:px-5 sm:pt-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor="prompt-input" className="text-sm font-medium text-white">
+                {copy.inputLabel}
+              </label>
+              {input.length > MAX_CHARS - 500 && (
                 <span
-                  className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
-                    researchOn ? "translate-x-4" : ""
-                  }`}
-                />
-              </span>
-            </button>
-
-            {researchBlocked && (
-              <p className="mt-2 pl-11 text-[11px] text-amber-400/80">
-                You&apos;ve used all your research runs this month.
+                  className={`text-xs tabular-nums ${isOverLimit ? "text-red-400" : "text-[#a1a1a1]"}`}
+                >
+                  {input.length} / {MAX_CHARS}
+                </span>
+              )}
+            </div>
+            <textarea
+              id="prompt-input"
+              ref={inputRef}
+              rows={5}
+              className="mt-2 block max-h-[40vh] min-h-[8.5rem] w-full resize-none bg-transparent text-base leading-relaxed text-[#f5f5f5] [field-sizing:content] placeholder:text-[#8c8c8c] focus:outline-none sm:text-[1.0625rem]"
+              placeholder={placeholder}
+              value={input}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              maxLength={MAX_CHARS + 100}
+              aria-describedby={isOverLimit ? "prompt-too-long" : undefined}
+              spellCheck
+            />
+            {isOverLimit && (
+              <p id="prompt-too-long" role="alert" className="pb-3 text-sm text-red-400">
+                That is {input.length - MAX_CHARS} characters too long. Shorten it to continue.
               </p>
             )}
           </div>
 
-          </>)}
+          {/* ── Settings: sensible defaults, one glance ── */}
+          <div className="space-y-4 border-t border-[#262626] px-4 py-4 sm:px-5">
+            <fieldset>
+              <legend className="mb-2 text-sm text-[#a1a1a1]">
+                Prompt type
+                <span className="text-[#8c8c8c]">
+                  {" · "}
+                  {mode === "General" ? copy.generalDesc : activeMode?.desc}
+                </span>
+              </legend>
+              <div className="flex flex-wrap gap-1.5">
+                {MODES.map(({ id, icon: Icon }) => (
+                  <label key={id} className={`${CHIP} ${mode === id ? CHIP_ON : CHIP_OFF}`}>
+                    <input
+                      type="radio"
+                      name={`${fieldId}-mode`}
+                      value={id}
+                      checked={mode === id}
+                      onChange={() => {
+                        setMode(id);
+                        trackEvent("mode_selected", { mode: id });
+                      }}
+                      className="sr-only"
+                    />
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                    {id}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          {/* ── Section: Your Prompt ── */}
-          <div className="flex flex-col flex-grow p-5 sm:p-6 gap-3">
-            <div className="flex items-center justify-between gap-2">
-              {task === "generate" ? (
-                <label htmlFor="prompt-input" className="text-sm font-semibold text-white">{copy.inputLabel}</label>
-              ) : (
-                <label htmlFor="prompt-input" className="text-[11px] font-semibold uppercase tracking-widest text-[#525252]">{copy.inputLabel}</label>
-              )}
-              <span className={`text-[10px] tabular-nums transition-colors ${
-                isOverLimit ? "text-red-400" : charsLeft < 200 ? "text-amber-400/80" : "text-[#525252]"
-              }`}>
-                {input.length} / {MAX_CHARS}
-              </span>
-            </div>
+            {/* The generator keeps to one choice: no depth or research settings. */}
+            {task === "enhance" && (
+              <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+                <fieldset className={`min-w-0 flex-1 ${showResult ? "basis-full" : "basis-80"}`}>
+                  <legend className="mb-2 text-sm text-[#a1a1a1]">
+                    Enhancement depth
+                    <span className="text-[#8c8c8c]">
+                      {" · "}
+                      {INTENSITIES.find((i) => i.id === intensity)?.desc}
+                    </span>
+                  </legend>
+                  <div className="flex rounded-xl bg-[#0a0a0a] p-1">
+                    {INTENSITIES.map(({ id, label }) => (
+                      <label
+                        key={id}
+                        className={`flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-lg text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-blue-400 ${
+                          intensity === id ? "bg-[#2a2a2a] text-white" : "text-[#a1a1a1] hover:text-white"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`${fieldId}-depth`}
+                          value={id}
+                          checked={intensity === id}
+                          onChange={() => {
+                            setIntensity(id);
+                            trackEvent("intensity_selected", { intensity: id });
+                          }}
+                          className="sr-only"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
-            <div className="relative flex-grow min-h-[180px]">
-              <textarea
-                id="prompt-input"
-                ref={inputRef}
-                className="w-full h-full bg-[#0a0a0a] border border-[#2a2a2a] text-[#f5f5f5] rounded-xl p-4 pb-8 focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/50 transition-all placeholder:text-[#3a3a3a] resize-none font-sans text-sm leading-relaxed"
-                placeholder={placeholders[placeholderIdx % placeholders.length]}
-                value={input}
-                onChange={handleInputChange}
-                onKeyDown={handleKeyDown}
-                maxLength={MAX_CHARS + 100}
-                spellCheck
-              />
-              {/* Keyboard hint inside textarea */}
-              <span className="absolute bottom-3 right-3 text-[10px] text-[#3a3a3a] pointer-events-none select-none font-mono">
-                ⌃↵ to run
-              </span>
-            </div>
-
-            {/* Submit */}
-            <button
-              onClick={() => enhancePrompt(false)}
-              disabled={!canEnhance}
-              className="btn-primary btn-shimmer shrink-0"
-            >
-              {loading && !isRegenerating ? (
-                <>
-                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                  <span>{researchOn ? "Researching…" : copy.busyButton}</span>
-                </>
-              ) : (
-                <>
-                  <Wand2 className="w-4 h-4 shrink-0" strokeWidth={2} />
-                  <span>{researchOn ? "Research & Enhance" : copy.button}</span>
-                  <span className="ml-0.5 hidden sm:inline text-blue-200/60 text-[11px] font-mono">⌃↵</span>
-                  {enhancementUsage &&
-                    (() => {
-                      const { remaining, limit, unlimited } = enhancementUsage;
-                      if (unlimited) {
-                        return (
-                          <span
-                            title={supporterBenefit ? "Unlimited usage included as a supporter benefit" : "Admins bypass plan limits"}
-                            className="ml-2 text-sm font-bold text-white"
-                          >
-                            · unlimited
-                          </span>
-                        );
-                      }
-                      const ratio = limit > 0 ? remaining / limit : 0;
-                      const worn = remaining <= 0 || ratio <= 0.3;
-                      return (
-                        <span
-                          title={`${remaining} of ${limit} enhancements left this month`}
-                          className={`ml-2 text-sm font-bold tabular-nums ${
-                            worn ? "text-amber-200" : "text-white"
-                          }`}
-                        >
-                          · {remaining}/{limit} left
-                        </span>
-                      );
-                    })()}
-                </>
-              )}
-            </button>
-
-            {rateLimitNotice && (
-              <p role="status" className="text-center text-xs leading-relaxed text-amber-300">
-                {rateLimitNotice}
-              </p>
-            )}
-
-            {supporterBenefit && (
-              <div className="flex shrink-0 items-start gap-2 rounded-xl border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
-                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" strokeWidth={1.75} />
-                <p className="min-w-0 text-xs leading-relaxed">
-                  <span className="block font-medium text-blue-300">Supporter benefit · Unlimited usage</span>
-                  <span className="block text-[11px] text-[#a1a1a1]">Thank you for supporting Promhance.</span>
+                <button
+                  id="deep-research"
+                  type="button"
+                  role="switch"
+                  aria-checked={researchOn}
+                  aria-describedby={`${fieldId}-research`}
+                  onClick={toggleResearch}
+                  disabled={researchBlocked}
+                  className="flex min-h-11 scroll-mt-28 items-center gap-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:text-[#8c8c8c]"
+                >
+                  <span
+                    aria-hidden
+                    className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+                      researchOn ? "bg-blue-600" : "bg-[#3a3a3a]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
+                        researchOn ? "translate-x-4" : ""
+                      }`}
+                    />
+                  </span>
+                  Deep research
+                  <span className="font-normal text-[#8c8c8c]">Beta</span>
+                </button>
+                <p id={`${fieldId}-research`} className={researchOn || researchBlocked ? "-mt-1 basis-full text-sm text-[#a1a1a1]" : "sr-only"}>
+                  {researchBlocked
+                    ? "You've used all your research runs this month."
+                    : "Researches your topic first, then writes a more complete prompt. Takes a little longer."}
                 </p>
               </div>
             )}
 
-            {enhancementUsage && !enhancementUsage.unlimited && (
-              (() => {
-                const { remaining, limit } = enhancementUsage;
-                const ratio = limit > 0 ? remaining / limit : 0;
-                const low = remaining <= 0 || ratio <= 0.3;
-                if (!low) return null;
-                return (
-                  <p className="text-center text-[11px] leading-relaxed text-[#525252]">
-                    {remaining > 0 ? (
-                      <>
-                        Running low ·{" "}
-                        <Link
-                          href={user ? "/pricing" : "/login"}
-                          className="text-blue-400 underline-offset-2 hover:text-blue-300 hover:underline"
-                        >
-                          {user ? "Upgrade" : "Sign in for more"}
-                        </Link>
-                      </>
-                    ) : (
-                      <>
-                        You&apos;ve used all {limit} enhancements this month ·{" "}
-                        <Link
-                          href={user ? "/pricing" : "/login"}
-                          className="text-blue-400 underline-offset-2 hover:text-blue-300 hover:underline"
-                        >
-                          {user ? "Upgrade for more" : "Sign in for more"}
-                        </Link>
-                      </>
-                    )}
-                  </p>
-                );
-              })()
-            )}
-
-            <p className="text-center text-[11px] leading-relaxed text-[#525252]">
-              {copy.consent}, you agree to our{" "}
-              <Link href="/terms" target="_blank" rel="noopener" className="text-[#a1a1a1] underline-offset-2 hover:text-white hover:underline">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" target="_blank" rel="noopener" className="text-[#a1a1a1] underline-offset-2 hover:text-white hover:underline">
-                Privacy Policy
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ══════════════ OUTPUT PANEL ══════════════ */}
-      {(output || loading || limitInfo || window.innerWidth >= 1024) && (
-        <div className={`w-full lg:relative lg:w-1/2 transition-all duration-500 ${
-          !output && !loading && !streaming && !limitInfo ? "opacity-40 lg:opacity-100 pointer-events-none lg:pointer-events-auto" : "opacity-100"
-        }`}>
-          <div className={`bg-[#111111] border rounded-2xl flex flex-col h-full min-h-[580px] lg:absolute lg:inset-0 lg:min-h-[640px] transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.4)] overflow-hidden ${
-            (output || limitInfo) && !loading && !streaming ? "border-blue-500/20 hover:border-blue-500/30" : "border-[#2a2a2a] hover:border-[#3a3a3a]"
-          }`}>
-
-            {/* Output Header */}
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-5 sm:px-6 py-4 border-b border-[#1f1f1f] shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-2 h-2 shrink-0 rounded-full transition-all duration-300 ${
-                  loading ? "bg-blue-400 animate-pulse" : output ? "bg-blue-500" : "bg-[#3a3a3a]"
-                }`} />
-                <h2 className="text-sm font-semibold text-white whitespace-nowrap">{copy.outputTitle}</h2>
-                {output && !loading && !streaming && versions.length > 0 && (
-                  <span className="inline-flex items-center whitespace-nowrap text-[10px] px-1.5 py-0.5 rounded-md bg-[#1a1a1a] text-[#a1a1a1] border border-[#2a2a2a] font-mono">
-                    v{activeVersion}
-                    {activeVersionObj?.action_label ? ` · ${activeVersionObj.action_label}` : ""}
-                  </span>
-                )}
-              </div>
-
-              {/* Action buttons */}
-              {output && !loading && !streaming && (
-                <div className="flex items-center gap-2 shrink-0 ml-auto">
-                  {/* Try in PromAI */}
-                  <button
-                    onClick={() => {
-                      trackEvent("try_in_promai", { mode, intensity });
-                      router.push(saveTestPrompt(output));
-                    }}
-                    title="Test this prompt with PromAI"
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-500/15 transition-all text-xs font-medium"
-                  >
-                    <Play className="w-3.5 h-3.5" strokeWidth={2} />
-                    <span className="hidden sm:inline whitespace-nowrap">Try it</span>
-                  </button>
-
-                  {/* Regenerate */}
-                  <button
-                    onClick={() => enhancePrompt(true)}
-                    disabled={isRegenerating}
-                    title="Regenerate"
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#2a2a2a] bg-[#0a0a0a] text-[#a1a1a1] hover:text-white hover:border-[#3a3a3a] transition-all text-xs font-medium disabled:opacity-50"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
-                    <span className="hidden sm:inline whitespace-nowrap">Retry</span>
-                  </button>
-
-                  {/* Copy */}
-                  <button
-                    onClick={handleCopy}
-                    title={missingCount > 0 ? `Copy (${missingCount} still blank)` : "Copy to clipboard"}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all duration-200 ${
-                      isCopied
-                        ? "bg-blue-500/15 text-blue-300 border-blue-500/40"
-                        : "bg-[#0a0a0a] text-[#a1a1a1] border-[#2a2a2a] hover:text-white hover:border-[#3a3a3a]"
-                    }`}
-                  >
-                    {isCopied ? (
-                      <><Check className="w-3.5 h-3.5" /><span className="hidden sm:inline whitespace-nowrap">Copied!</span></>
-                    ) : (
-                      <><Copy className="w-3.5 h-3.5" /><span className="hidden sm:inline whitespace-nowrap">Copy</span>
-                        {missingCount > 0 && (
-                          <span className="whitespace-nowrap text-amber-300">
-                            {missingCount} blank
-                          </span>
-                        )}</>
-                    )}
-                  </button>
-
-                  {/* Open in AI Platform */}
-                  <div className="relative">
-                    <button
-                      onClick={() => setIsPlatformMenuOpen(!isPlatformMenuOpen)}
-                      title="Open in AI Platform"
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all duration-200 ${
-                        isPlatformMenuOpen
-                          ? "bg-blue-500/15 text-blue-300 border-blue-500/40"
-                          : "bg-[#0a0a0a] text-[#a1a1a1] border-[#2a2a2a] hover:text-white hover:border-[#3a3a3a]"
-                      }`}
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline whitespace-nowrap">Open in...</span>
-                      <ChevronDown className={`w-3 h-3 transition-transform ${isPlatformMenuOpen ? "rotate-180" : ""}`} />
-                    </button>
-                    
-                    {isPlatformMenuOpen && (
-                      <>
-                        <div className="fixed inset-0 z-10" onClick={() => setIsPlatformMenuOpen(false)} />
-                        <div className="absolute right-0 mt-2 w-36 bg-[#111111] border border-[#2a2a2a] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] z-20 flex flex-col overflow-hidden py-1">
-                          {(() => {
-                            const llmPlatforms = [
-                              { name: "ChatGPT", url: (p: string) => `https://chatgpt.com/?q=${encodeURIComponent(p)}` },
-                              { name: "Claude", url: () => `https://claude.ai/new` },
-                              { name: "Perplexity", url: (p: string) => `https://www.perplexity.ai/?q=${encodeURIComponent(p)}` },
-                              { name: "Gemini", url: () => `https://gemini.google.com/` },
-                            ];
-                            
-                            const imagePlatforms = [
-                              { name: "Midjourney", url: () => `https://www.midjourney.com/` },
-                              { name: "DALL-E (ChatGPT)", url: (p: string) => `https://chatgpt.com/?q=${encodeURIComponent("Generate an image: " + p)}` },
-                              { name: "Bing Image Creator", url: () => `https://www.bing.com/create` },
-                            ];
-
-                            let platforms = llmPlatforms;
-                            if (mode === "Image Generation") platforms = imagePlatforms;
-                            else if (mode === "General") platforms = [...llmPlatforms, ...imagePlatforms];
-
-                            return platforms.map((platform) => (
-                              <button
-                                key={platform.name}
-                                onClick={() => {
-                                  handleCopy();
-                                  window.open(platform.url(output), "_blank");
-                                  setIsPlatformMenuOpen(false);
-                                  trackEvent("open_ai_platform", { platform: platform.name, mode, intensity });
-                                }}
-                                className="px-3 py-2 text-xs text-[#a1a1a1] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left flex items-center justify-between group/btn"
-                              >
-                                <span>{platform.name}</span>
-                                <ExternalLink className="w-3 h-3 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
-                              </button>
-                            ));
-                          })()}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Inline reaction — appears after a copy */}
-            {feedback && (
-              <FeedbackReaction
-                promptId={feedback.promptId}
-                onDismiss={() => setFeedback(null)}
-              />
-            )}
-
-            {showSaveModal && <SavePromptModal onClose={() => setShowSaveModal(false)} />}
-            {limitInfo && limitModalOpen && (
-              <LimitReachedModal info={limitInfo} onClose={() => setLimitModalOpen(false)} />
-            )}
-
-            {/* Deep Research notes: the brief the prompt was built from */}
-            {researchNotes && output && !loading && !streaming && (
-              <div className="shrink-0 border-b border-[#1f1f1f]">
-                <button
-                  onClick={() => setNotesOpen((open) => !open)}
-                  aria-expanded={notesOpen}
-                  className="flex w-full items-center gap-2 px-5 sm:px-6 py-2.5 text-xs font-medium text-[#a1a1a1] transition-colors hover:text-white"
-                >
-                  <Telescope className="h-3.5 w-3.5 text-blue-400" strokeWidth={1.75} />
-                  <span>Research notes</span>
-                  {researchNotes.sources.length > 0 && (
-                    <span className="text-[#525252]">
-                      · {researchNotes.sources.length}{" "}
-                      {researchNotes.sources.length === 1 ? "source" : "sources"}
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`ml-auto h-3.5 w-3.5 transition-transform ${notesOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-                {notesOpen && (
-                  <div className="max-h-64 overflow-y-auto px-5 sm:px-6 pb-4 text-xs leading-6 text-[#a1a1a1]">
-                    <ReactMarkdown
-                      components={{
-                        h2: ({ children }) => (
-                          <h3 className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wider text-blue-300 first:mt-0">
-                            {children}
-                          </h3>
-                        ),
-                        p: ({ children }) => <p className="mb-2">{children}</p>,
-                        ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 pl-4">{children}</ul>,
-                        ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-4">{children}</ol>,
-                        strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
-                      }}
-                    >
-                      {researchNotes.notes}
-                    </ReactMarkdown>
-                    {researchNotes.sources.length > 0 && (
-                      <div className="mt-3 border-t border-[#1f1f1f] pt-3">
-                        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#525252]">
-                          Sources
-                        </p>
-                        <ul className="space-y-1">
-                          {researchNotes.sources.map((source) => (
-                            <li key={source.url} className="truncate">
-                              <a
-                                href={source.url}
-                                target="_blank"
-                                rel="noreferrer noopener"
-                                className="text-blue-400 hover:text-blue-300"
-                              >
-                                {source.title}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {researchNotice && output && !loading && !streaming && (
-              <p className="shrink-0 border-b border-[#1f1f1f] px-5 sm:px-6 py-2.5 text-[11px] text-amber-400/80">
-                {researchNotice}
+            {task === "enhance" && highLocked && (
+              <p className="text-sm text-amber-200">
+                High depth needs a free account.{" "}
+                <Link href="/login" className="font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300">
+                  Sign in
+                </Link>{" "}
+                or choose Medium. Your text will still be here.
               </p>
             )}
+          </div>
 
-            {/* Output Body */}
-            <div className="flex-1 min-h-0 overflow-y-auto relative">
-              {loading ? (
-                /* ── Loading skeleton ── */
-                <div className="p-5 sm:p-6 space-y-3 animate-pulse">
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-4/5" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-full" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-3/4" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-full mt-5" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-5/6" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-full" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-2/3 mt-5" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-full" />
-                  <div className="h-3.5 bg-[#1a1a1a] rounded-full w-4/5" />
-                  <div className="mt-4 pt-4 border-t border-[#1f1f1f] flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                    <span className="text-xs text-blue-400 animate-pulse">
-                      {researchOn
-                        ? "Researching your topic, then writing the prompt… this takes a little longer."
-                        : copy.busy}
-                    </span>
-                  </div>
-                </div>
-              ) : output ? (
-                /* ── Rendered output ── */
-                <div className="p-5 sm:p-6 text-[#d4d4d4] text-sm leading-7 space-y-0.5">
-                  <ReactMarkdown
-                    rehypePlugins={[[rehypePromptBlanks, blankValues]]}
-                    components={{
-                      mark:   ({ node, children }) => (
-                        <mark className={`rounded px-1 py-0.5 ${
-                          node?.properties.dataFilled === "true"
-                            ? "bg-blue-500/15 text-blue-200"
-                            : "bg-amber-400/10 text-amber-200"
-                        }`}>{children}</mark>
-                      ),
-                      p:      ({ children }) => <p className="mb-4 last:mb-0">{children}</p>,
-                      strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
-                      em:     ({ children }) => <em className="italic text-[#a1a1a1]">{children}</em>,
-                      h1:     ({ children }) => <h1 className="text-xl font-bold mb-3 mt-6 first:mt-0 text-white border-b border-[#2a2a2a] pb-2">{children}</h1>,
-                      h2:     ({ children }) => <h2 className="text-base font-bold mb-2 mt-5 first:mt-0 text-white">{children}</h2>,
-                      h3:     ({ children }) => <h3 className="text-sm font-semibold mb-2 mt-4 first:mt-0 text-[#f5f5f5]">{children}</h3>,
-                      ul:     ({ children }) => <ul className="mb-4 space-y-1.5 pl-1">{children}</ul>,
-                      ol:     ({ children }) => <ol className="mb-4 space-y-1.5 list-decimal pl-4">{children}</ol>,
-                      li:     ({ children }) => (
-                        <li className="flex gap-2 items-start">
-                          <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-500/60 shrink-0" />
-                          <span>{children}</span>
-                        </li>
-                      ),
-                      blockquote: ({ children }) => (
-                        <blockquote className="border-l-2 border-blue-500/40 pl-4 my-4 text-[#a1a1a1] italic text-sm">{children}</blockquote>
-                      ),
-                      code:   ({ children, className }) => {
-                        const isBlock = className?.includes("language-");
-                        return isBlock
-                          ? <code className="block bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg p-3 text-xs font-mono text-blue-200 overflow-x-auto">{children}</code>
-                          : <code className="bg-[#1a1a1a] border border-[#2a2a2a] px-1.5 py-0.5 rounded text-xs font-mono text-blue-300">{children}</code>;
-                      },
-                      pre:    ({ children }) => <pre className="bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl p-4 mb-4 overflow-x-auto">{children}</pre>,
-                      hr:     () => <hr className="border-[#2a2a2a] my-5" />,
-                    }}
-                  >
-                    {rawOutput}
-                  </ReactMarkdown>
-                </div>
-              ) : limitInfo ? (
-                /* ── Limit reached (also reflected in the modal) ── */
-                (() => {
-                  const anon = limitInfo.tier ? limitInfo.tier === "anonymous" : !user;
-                  const kindLabel =
-                    limitInfo.kind === "detail"
-                      ? "Detail Mode runs"
-                      : limitInfo.kind === "refine"
-                        ? "refinements"
-                        : limitInfo.kind === "research"
-                          ? "Deep Research runs"
-                          : "enhancements";
-                  const description =
-                    anon && limitInfo.limit
-                      ? `You've used all ${limitInfo.limit} free ${kindLabel} available this month. Create a free account to continue enhancing your prompts.`
-                      : limitInfo.message;
-                  const resets = limitInfo.resetsAt
-                    ? new Date(limitInfo.resetsAt).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "UTC",
-                      })
-                    : null;
-                  return (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="text-center space-y-4 px-8 max-w-xs">
-                        <div className="mx-auto w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center">
-                          <Sparkles className="w-6 h-6 text-blue-400" strokeWidth={1.5} />
-                        </div>
-                        <div className="space-y-1.5">
-                          <p className="text-sm font-medium text-white">
-                            {anon
-                              ? "You've hit the free limit"
-                              : "You've reached your limit"}
-                          </p>
-                          <p className="text-xs text-[#a1a1a1] leading-relaxed">{description}</p>
-                          {resets && (
-                            <p className="text-[11px] text-[#525252]">Resets {resets}</p>
-                          )}
-                        </div>
-                        <div className="pt-1">
-                          {anon ? (
-                            <Link href="/login" className="btn-primary btn-shimmer">
-                              <LogIn className="w-4 h-4" />
-                              Sign in to continue
-                            </Link>
-                          ) : (
-                            <Link href="/pricing" className="btn-primary btn-shimmer">
-                              <Sparkles className="w-4 h-4" />
-                              View plans &amp; upgrade
-                              <ArrowRight className="w-4 h-4" />
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()
+          {/* ── Run ── */}
+          <div className="flex flex-col-reverse gap-3 border-t border-[#262626] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <UsageNote usage={enhancementUsage} supporter={supporterBenefit} signedIn={!!user} />
+            <button
+              type="button"
+              onClick={() => enhancePrompt(false)}
+              disabled={!canEnhance}
+              title="Ctrl + Enter"
+              className="btn-primary shrink-0 sm:w-auto sm:min-w-44 sm:px-5"
+            >
+              {busy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
               ) : (
-                /* ── Empty state ── */
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center space-y-4 px-8 max-w-xs">
-                    <div className="mx-auto w-14 h-14 rounded-2xl bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center">
-                      <Wand2 className="w-6 h-6 text-blue-500/30" strokeWidth={1.5} />
-                    </div>
-                    <div className="space-y-1.5">
-                      <p className="text-sm font-medium text-[#a1a1a1]">No output yet</p>
-                      <p className="text-xs text-[#525252] leading-relaxed">
-                        {copy.empty} <span className="text-[#a1a1a1] font-mono">{copy.button}</span>.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <Wand2 className="h-4 w-4" strokeWidth={2} aria-hidden />
               )}
-            </div>
+              {busy
+                ? loading && researchOn ? "Researching…" : copy.busyButton
+                : researchOn ? "Research & Enhance" : copy.button}
+            </button>
+          </div>
+        </div>
 
-            {/* Details only the user knows */}
-            {blanks.length > 0 && !loading && !streaming && (
-              <PromptBlanks
-                blanks={blanks}
-                missing={missingBlanks}
-                values={blankValues}
-                isCopied={isCopied}
-                copiedWithBlanks={copiedWithBlanks}
-                isOpen={blanksOpen}
-                onToggle={() => setBlanksOpen((open) => !open)}
-                onChange={(key, value) => setBlankValues((prev) => ({ ...prev, [key]: value }))}
-                onCopy={handleCopy}
-              />
+        {rateLimitNotice && (
+          <p role="status" className="mt-3 text-center text-sm text-amber-200">
+            {rateLimitNotice}
+          </p>
+        )}
+
+        {/* ── Starting points, until there is text ── */}
+        {!showResult && (
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <span className="w-full text-center text-sm text-[#a1a1a1]">Or start with an example</span>
+            {(ENHANCER_IDEAS[mode] ?? ENHANCER_IDEAS.General).map((idea) => (
+              <button
+                key={idea}
+                type="button"
+                onClick={() => {
+                  updateInput(idea);
+                  inputRef.current?.focus();
+                  trackEvent("example_used", { mode });
+                }}
+                className="min-h-9 rounded-full border border-[#2a2a2a] px-3.5 py-1.5 text-sm text-[#d4d4d4] transition-colors hover:border-[#4a4a4a] hover:text-white"
+              >
+                {idea}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <p className="mt-4 text-center text-xs leading-relaxed text-[#8c8c8c]">
+          {copy.consent}, you agree to our{" "}
+          <Link href="/terms" target="_blank" rel="noopener" className="text-[#a1a1a1] underline underline-offset-2 hover:text-white">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" target="_blank" rel="noopener" className="text-[#a1a1a1] underline underline-offset-2 hover:text-white">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </div>
+
+      <p role="status" className="sr-only">
+        {busy ? copy.busy : ready ? `${copy.outputTitle} is ready.` : ""}
+      </p>
+
+      {/* ══════════════ RESULT ══════════════ */}
+      {showResult && (
+        <section
+          ref={resultRef}
+          aria-labelledby={`${fieldId}-result`}
+          aria-busy={busy}
+          className="flex min-w-0 scroll-mt-20 flex-col rounded-2xl border border-[#333] bg-[#141414] lg:max-h-[max(720px,calc(100dvh-7rem))] lg:min-h-[28rem]"
+        >
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 border-b border-[#262626] px-4 py-3 sm:px-5">
+            <h2 id={`${fieldId}-result`} className="mr-auto text-base font-semibold text-white">
+              {copy.outputTitle}
+            </h2>
+
+            {ready && (
+              <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+                <button
+                  type="button"
+                  onClick={() => enhancePrompt(true)}
+                  disabled={!canEnhance}
+                  title="Write another version from the same text"
+                  className={QUIET_BUTTON}
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden />
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackEvent("try_in_promai", { mode: outputMode, intensity });
+                    router.push(saveTestPrompt(output));
+                  }}
+                  title="Run this prompt in PromAI and see the answer"
+                  className={QUIET_BUTTON}
+                >
+                  <Play className="h-4 w-4" aria-hidden />
+                  Try it
+                </button>
+
+                <div
+                  className="relative"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && isPlatformMenuOpen) {
+                      setIsPlatformMenuOpen(false);
+                      platformButtonRef.current?.focus();
+                    }
+                  }}
+                >
+                  <button
+                    ref={platformButtonRef}
+                    type="button"
+                    onClick={() => setIsPlatformMenuOpen((open) => !open)}
+                    aria-expanded={isPlatformMenuOpen}
+                    className={QUIET_BUTTON}
+                  >
+                    Open in
+                    <ChevronDown className={`h-4 w-4 transition-transform ${isPlatformMenuOpen ? "rotate-180" : ""}`} aria-hidden />
+                  </button>
+                  {isPlatformMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setIsPlatformMenuOpen(false)} />
+                      <div className="absolute left-0 z-20 mt-2 w-60 rounded-xl border border-[#333] bg-[#1a1a1a] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] sm:left-auto sm:right-0">
+                        <p className="px-2.5 pb-2 pt-1.5 text-xs leading-relaxed text-[#a1a1a1]">
+                          We copy the prompt too, so you can paste it if it isn&apos;t filled in for you.
+                        </p>
+                        {platformsFor(outputMode).map((platform) => (
+                          <button
+                            key={platform.name}
+                            type="button"
+                            onClick={() => {
+                              void handleCopy();
+                              window.open(platform.url(output), "_blank", "noopener");
+                              setIsPlatformMenuOpen(false);
+                              trackEvent("open_ai_platform", { platform: platform.name, mode: outputMode, intensity });
+                            }}
+                            className="flex min-h-10 w-full items-center justify-between rounded-lg px-2.5 text-left text-sm text-[#d4d4d4] transition-colors hover:bg-[#2a2a2a] hover:text-white"
+                          >
+                            {platform.name}
+                            <ExternalLink className="h-3.5 w-3.5 text-[#8c8c8c]" aria-hidden />
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  title={missingCount > 0 ? `Copy (${missingCount} still blank)` : "Copy to clipboard"}
+                  className="btn-secondary min-w-24 justify-center max-sm:order-first max-sm:h-11 max-sm:w-full"
+                >
+                  {isCopied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                  {isCopied ? "Copied!" : "Copy"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Inline reaction — appears after a copy */}
+          {feedback && (
+            <FeedbackReaction promptId={feedback.promptId} onDismiss={() => setFeedback(null)} />
+          )}
+
+          <div className="relative flex min-h-[12rem] flex-1 flex-col overflow-y-auto">
+            {researchNotes && ready && (
+              <ResearchPanel research={researchNotes} open={notesOpen} onToggle={() => setNotesOpen((open) => !open)} />
+            )}
+            {researchNotice && ready && (
+              <p className="border-b border-[#262626] px-4 py-3 text-sm text-amber-200 sm:px-5">{researchNotice}</p>
             )}
 
-            {/* Refinements + version history */}
-            {output && !loading && !streaming && (showRefine || versions.length > 1) && (
-              <div className="px-5 sm:px-6 py-4 border-t border-[#1f1f1f] shrink-0 space-y-3">
-                {versions.length > 1 && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-widest text-[#525252] mr-1">
-                      Version
-                    </span>
-                    <button
-                      onClick={() => setActiveVersion((v) => Math.max(1, v - 1))}
-                      disabled={activeVersion <= versions[0].version_number}
-                      aria-label="Previous version"
-                      className="shrink-0 p-1 rounded-md border border-[#2a2a2a] bg-[#0a0a0a] text-[#a1a1a1] hover:text-white hover:border-[#3a3a3a] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <div className="flex items-center gap-1 min-w-0 overflow-x-auto scrollbar-hide">
-                      {versions.map((v) => {
-                        const isActive = v.version_number === activeVersion;
-                        return (
-                          <button
-                            key={v.version_number}
-                            onClick={() => setActiveVersion(v.version_number)}
-                            title={v.action_label ?? "Initial enhancement"}
-                            className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-all whitespace-nowrap ${
-                              isActive
-                                ? "bg-blue-500/15 text-blue-300 border-blue-500/40"
-                                : "bg-[#0a0a0a] text-[#a1a1a1] border-[#2a2a2a] hover:text-white hover:border-[#3a3a3a]"
-                            }`}
-                          >
-                            v{v.version_number}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <button
-                      onClick={() =>
-                        setActiveVersion((v) =>
-                          Math.min(versions[versions.length - 1].version_number, v + 1)
-                        )
-                      }
-                      disabled={activeVersion >= versions[versions.length - 1].version_number}
-                      aria-label="Next version"
-                      className="shrink-0 p-1 rounded-md border border-[#2a2a2a] bg-[#0a0a0a] text-[#a1a1a1] hover:text-white hover:border-[#3a3a3a] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+            {loading ? (
+              <div className="p-4 sm:p-5">
+                <p className="text-sm text-[#d4d4d4]">
+                  {researchOn
+                    ? "Researching your topic, then writing the prompt. This takes a little longer."
+                    : copy.busy}
+                </p>
+                <div aria-hidden className="mt-5 animate-pulse space-y-3">
+                  {["w-4/5", "w-full", "w-3/4", "w-full", "w-5/6", "w-2/3"].map((w, i) => (
+                    <div key={i} className={`h-3.5 rounded-full bg-[#242424] ${w}`} />
+                  ))}
+                </div>
+              </div>
+            ) : output ? (
+              <div className="p-4 text-[0.9375rem] leading-7 text-[#dcdcdc] sm:p-5">
+                <ReactMarkdown
+                  rehypePlugins={[[rehypePromptBlanks, blankValues]]}
+                  components={OUTPUT_COMPONENTS}
+                >
+                  {rawOutput}
+                </ReactMarkdown>
+              </div>
+            ) : runError ? (
+              <div role="alert" className="m-auto max-w-sm p-8 text-center">
+                <p className="text-base font-medium text-white">That didn&apos;t work</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#a1a1a1]">{runError} Your text is still here.</p>
+                <button type="button" onClick={() => enhancePrompt(true)} disabled={!canEnhance} className="btn-secondary mx-auto mt-5">
+                  <RefreshCw className="h-4 w-4" aria-hidden />
+                  Try again
+                </button>
+              </div>
+            ) : limitInfo ? (
+              <LimitNotice info={limitInfo} signedIn={!!user} />
+            ) : null}
+          </div>
 
-                {showRefine && refineLocked ? (
-                  <p className="text-xs leading-relaxed text-[#a1a1a1]">
-                    <Link href="/login" className="font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300">
-                      Sign in free
-                    </Link>{" "}
-                    to refine this prompt. You&apos;ll find it in your History.
+          {/* Details only the user knows */}
+          {blanks.length > 0 && !busy && (
+            <PromptBlanks
+              blanks={blanks}
+              missing={missingBlanks}
+              values={blankValues}
+              isCopied={isCopied}
+              copiedWithBlanks={copiedWithBlanks}
+              isOpen={blanksOpen}
+              onToggle={() => setBlanksOpen((open) => !open)}
+              onChange={(key, value) => setBlankValues((prev) => ({ ...prev, [key]: value }))}
+              onCopy={handleCopy}
+            />
+          )}
+
+          {ready && showRefine && (
+            <div className="shrink-0 border-t border-[#262626] px-4 py-4 sm:px-5">
+              {refineLocked ? (
+                <p className="text-sm leading-relaxed text-[#a1a1a1]">
+                  <Link href="/login" className="font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300">
+                    Sign in free
+                  </Link>{" "}
+                  to refine this prompt. You&apos;ll find it in your History.
+                </p>
+              ) : (
+                <>
+                  <p className="mb-2 text-sm text-[#a1a1a1]">
+                    {promptId ? "Refine it" : "Refining isn't available because this prompt wasn't saved."}
                   </p>
-                ) : showRefine && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[#525252]">
-                        Refine
-                      </p>
-                      {!promptId && (
-                        <span className="text-[10px] text-[#525252] italic">
-                          Login to use quick change
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+                  {promptId && (
+                    <div className="flex flex-wrap gap-1.5">
                       {quickActions.map((action) => {
                         const Icon = QUICK_ACTION_ICONS[action.id] ?? Sparkles;
-                        const isRefining = refiningAction === action.id;
                         return (
                           <button
                             key={action.id}
+                            type="button"
                             onClick={() => refinePrompt(action)}
-                            disabled={!promptId || refiningAction !== null}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#2a2a2a] bg-[#0a0a0a] text-xs font-medium text-[#a1a1a1] hover:text-white hover:border-blue-500/40 hover:bg-blue-500/5 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            disabled={refiningAction !== null}
+                            className={`${CHIP} ${CHIP_OFF} disabled:cursor-not-allowed disabled:opacity-50`}
                           >
-                            {isRefining ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            {refiningAction === action.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                             ) : (
-                              <Icon className="w-3.5 h-3.5" strokeWidth={2} />
+                              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                             )}
                             {action.label}
                           </button>
                         );
                       })}
                     </div>
-                    {refineError && (
-                      <p role="status" className="text-[10px] text-red-400 mt-2">{refineError}</p>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+                  {refineError && (
+                    <p role="alert" className="mt-3 text-sm text-red-400">{refineError}</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
-            {/* Output Footer — stats */}
-            {output && !loading && !streaming && (
-              <div className="px-5 sm:px-6 py-3 border-t border-[#1f1f1f] shrink-0 flex items-center justify-between">
-                <div className="flex items-center gap-3 text-[10px] text-[#525252]">
-                  <span className="flex items-center gap-1">
-                    <span className="w-1 h-1 rounded-full bg-blue-500/60" />
-                    {wordCount} words
+          {ready && (
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#262626] px-4 py-2.5 text-xs text-[#a1a1a1] sm:px-5">
+              <span className="tabular-nums">
+                {wordCount} words, about {tokenEst} tokens
+              </span>
+              {versions.length > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setActiveVersion((v) => Math.max(firstVersion, v - 1))}
+                    disabled={activeVersion <= firstVersion}
+                    aria-label="Previous version"
+                    className={VERSION_BUTTON}
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                  </button>
+                  <span className="min-w-28 text-center tabular-nums" aria-live="polite">
+                    Version {activeVersion} of {lastVersion}
+                    {activeVersionObj?.action_label ? `: ${activeVersionObj.action_label}` : ""}
                   </span>
-                  <span>·</span>
-                  <span>~{tokenEst} tokens</span>
-                  <span>·</span>
-                  <span className="capitalize">{mode}</span>
-                  {task === "enhance" && (<>
-                  <span>·</span>
-                  <span className="capitalize">{intensity} intensity</span>
-                  </>)}
+                  <button
+                    type="button"
+                    onClick={() => setActiveVersion((v) => Math.min(lastVersion, v + 1))}
+                    disabled={activeVersion >= lastVersion}
+                    aria-label="Next version"
+                    className={VERSION_BUTTON}
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden />
+                  </button>
                 </div>
-                <span className="text-[10px] text-[#3a3a3a]">Optimized for {mode}</span>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {showSaveModal && <SavePromptModal onClose={() => setShowSaveModal(false)} />}
+      {limitInfo && limitModalOpen && (
+        <LimitReachedModal info={limitInfo} onClose={() => setLimitModalOpen(false)} />
+      )}
+    </div>
+  );
+}
+
+function UsageNote({
+  usage,
+  supporter,
+  signedIn,
+}: {
+  usage: EnhancementUsage | null;
+  supporter: boolean;
+  signedIn: boolean;
+}) {
+  if (supporter) {
+    return (
+      <p className="text-sm text-[#a1a1a1]">
+        <span className="font-medium text-blue-300">Supporter benefit: unlimited usage.</span> Thank you.
+      </p>
+    );
+  }
+  if (!usage) return <span />;
+  if (usage.unlimited) return <p className="text-sm text-[#a1a1a1]">Unlimited usage</p>;
+  const { remaining, limit } = usage;
+  const low = limit > 0 && remaining / limit <= 0.3;
+  return (
+    <p className={`text-center text-sm tabular-nums sm:text-left ${low ? "text-amber-200" : "text-[#a1a1a1]"}`}>
+      {remaining > 0 ? `${remaining} of ${limit} left this month` : `All ${limit} used this month`}
+      {low && (
+        <>
+          {" · "}
+          <Link
+            href={signedIn ? "/pricing" : "/login"}
+            className="font-medium text-blue-400 underline underline-offset-4 hover:text-blue-300"
+          >
+            {signedIn ? "See plans" : "Sign in for more"}
+          </Link>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Deep Research notes: the brief the prompt was built from. */
+function ResearchPanel({
+  research,
+  open,
+  onToggle,
+}: {
+  research: ResearchNotes;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const count = research.sources.length;
+  return (
+    <div className="border-b border-[#262626]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center gap-2 px-4 text-sm font-medium text-[#d4d4d4] transition-colors hover:text-white sm:px-5"
+      >
+        Research notes
+        {count > 0 && (
+          <span className="font-normal text-[#8c8c8c]">
+            {count} {count === 1 ? "source" : "sources"}
+          </span>
+        )}
+        <ChevronDown className={`ml-auto h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open && (
+        <div className="px-4 pb-4 text-sm leading-6 text-[#a1a1a1] sm:px-5">
+          <ReactMarkdown
+            components={{
+              h2: ({ children }) => <h3 className="mb-1 mt-4 font-semibold text-white first:mt-0">{children}</h3>,
+              p: ({ children }) => <p className="mb-2">{children}</p>,
+              ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 pl-4">{children}</ul>,
+              ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-4">{children}</ol>,
+              strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+            }}
+          >
+            {research.notes}
+          </ReactMarkdown>
+          {count > 0 && (
+            <div className="mt-3 border-t border-[#262626] pt-3">
+              <p className="mb-1.5 font-semibold text-white">Sources</p>
+              <ul className="space-y-1">
+                {research.sources.map((source) => (
+                  <li key={source.url} className="truncate">
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="text-blue-400 hover:text-blue-300"
+                    >
+                      {source.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Stays in the panel after the limit modal is closed. */
+function LimitNotice({ info, signedIn }: { info: LimitInfo; signedIn: boolean }) {
+  const anon = info.tier ? info.tier === "anonymous" : !signedIn;
+  const resets = info.resetsAt
+    ? new Date(info.resetsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+    : null;
+  return (
+    <div className="m-auto max-w-sm p-8 text-center">
+      <p className="text-base font-medium text-white">
+        {info.code === "upgrade_required"
+          ? anon ? "This needs a free account" : "This isn't in your plan"
+          : anon ? "You've hit the free limit" : "You've reached your limit"}
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-[#a1a1a1]">{info.message}</p>
+      {resets && info.code !== "upgrade_required" && <p className="mt-1 text-sm text-[#8c8c8c]">Resets {resets}</p>}
+      <Link href={anon ? "/login" : "/pricing"} className="btn-primary mt-5">
+        {anon ? "Sign in to continue" : "View plans"}
+      </Link>
     </div>
   );
 }

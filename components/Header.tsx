@@ -3,341 +3,298 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import { Menu, X, LogIn, LogOut, History, User, ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronDown, History, LogOut, Menu, User, X } from "lucide-react";
 
 import { useAuth } from "@/components/AuthProvider";
 import UserAvatar from "@/components/UserAvatar";
+import { CORE_TOOLS, PLATFORM_TOOLS, type ToolLink } from "@/lib/tools";
 import { getDisplayName } from "@/lib/user-display";
+
+const GITHUB_URL = "https://github.com/Abhijeet-cypher/Promhance";
+
+const NAV_LINKS = [
+  { name: "PromAI", href: "/promai" },
+  { name: "Viral Prompts", href: "/viral-prompts" },
+  { name: "Blog", href: "/blog" },
+  { name: "Pricing", href: "/pricing" },
+  { name: "History", href: "/history" },
+];
+
+const MENU_ITEM =
+  "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-[#d4d4d4] transition-colors hover:bg-[#2a2a2a] hover:text-white";
+const PANEL = "rounded-2xl border border-[#333] bg-[#1a1a1a] shadow-[0_24px_60px_rgba(0,0,0,0.6)]";
+
+/** Closes an open menu on Escape (returning focus) or on a click or focus outside it. */
+function useDismiss(open: boolean, close: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!ref.current?.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      ref.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+      close();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+  return ref;
+}
 
 export default function Header() {
   const pathname = usePathname();
   const { user, loading, signOut } = useAuth();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  // One menu at a time: "tools", "account" or "mobile".
+  const [menu, setMenu] = useState<"tools" | "account" | "mobile" | null>(null);
+  const close = useCallback(() => setMenu(null), []);
+  const toolsRef = useDismiss(menu === "tools", close);
+  const accountRef = useDismiss(menu === "account", close);
+  const mobileRef = useDismiss(menu === "mobile", close);
 
-  // Handle scroll effect
+  // The page behind the open phone menu should not scroll.
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    if (menu !== "mobile") return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [menu]);
 
-  const isActivePath = (href: string) =>
-    pathname === href || (href !== "/" && pathname.startsWith(href));
-
-  // The platform-specific enhancers share one "Tools" dropdown so the bar stays short.
-  const toolLinks = [
-    { name: "Prompt Generator", href: "/ai-prompt-generator" },
-    { name: "ChatGPT", href: "/chatgpt-prompt-enhancer" },
-    { name: "Midjourney", href: "/midjourney-prompt-generator" },
-    { name: "YouTube", href: "/youtube-prompt-generator" },
-  ];
-  const toolsActive = toolLinks.some((l) => isActivePath(l.href));
-
-  const navLinks = [
-    { name: "Promhance", href: "/" },
-    { name: "PromAI", href: "/promai" },
-    { name: "Pricing", href: "/pricing" },
-    { name: "History", href: "/history" },
-    { name: "Viral Prompts", href: "/viral-prompts" },
-    { name: "Blog", href: "/blog" },
-  ];
-
-  // Mobile shows everything flat, with the tool pages right after Home.
-  const mobileLinks = [navLinks[0], ...toolLinks, ...navLinks.slice(1)];
+  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+  const toolsActive = [...CORE_TOOLS, ...PLATFORM_TOOLS].some((t) => t.href !== "/promai" && isActive(t.href));
+  const navClass = (active: boolean) =>
+    `inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-[0.9375rem] transition-colors hover:text-white ${
+      active ? "text-white" : "text-[#a1a1a1]"
+    }`;
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-        ? "bg-[#0a0a0a] py-4 shadow-[0_1px_0_rgba(255,255,255,0.06)]"
-        : "bg-transparent py-6"
-        }`}
-    >
-      <div className="max-w-[1400px] w-[92%] mx-auto flex items-center justify-between">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#1f1f1f] bg-[#0a0a0a]">
+      <div ref={mobileRef}>
+        <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center gap-6 px-4 sm:px-10">
+          <Link href="/" className="flex shrink-0 items-center gap-2" onClick={close}>
+            <Image src="/logo.svg" alt="" width={36} height={36} className="h-8 w-8" />
+            <span className="text-xl font-semibold tracking-tight text-white">
+              Prom<span className="text-blue-400">hance</span>
+            </span>
+          </Link>
 
-        {/* Logo */}
-        <Link
-          href="/"
-          className="group flex items-center gap-2 relative z-50 outline-none"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <Image src="/logo.svg" alt="Promhance Logo" width={48} height={48} className="w-9 h-9 sm:w-12 sm:h-12" />
-          <span className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-            Prom<span className="text-blue-400">hance</span>
-          </span>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-2 bg-[#111111] px-2 py-1.5 rounded-full border border-[#2a2a2a]">
-          {navLinks.slice(0, 1).map((link) => (
-            <NavPill key={link.name} href={link.href} active={isActivePath(link.href)}>
-              {link.name}
-            </NavPill>
-          ))}
-
-          {/* Tools dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setToolsOpen(true)}
-            onMouseLeave={() => setToolsOpen(false)}
-          >
-            <button
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={toolsOpen}
-              onClick={() => setToolsOpen(true)}
-              onKeyDown={(e) => e.key === "Escape" && setToolsOpen(false)}
-              className={`relative flex items-center gap-1 px-3 xl:px-4 py-2 rounded-full text-sm font-medium transition-colors outline-none ${toolsActive
-                ? "text-white"
-                : "text-[#a1a1a1] hover:text-white hover:bg-white/5"
-                }`}
-            >
-              {toolsActive && (
-                <div className="absolute inset-0 rounded-full border border-blue-500/60 shadow-[0_0_14px_rgba(59,130,246,0.25)]" />
-              )}
-              <span className="relative z-10">Tools</span>
-              <ChevronDown
-                className={`relative z-10 w-3.5 h-3.5 transition-transform ${toolsOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-
-            {toolsOpen && (
-              <div className="absolute left-0 top-full pt-2 z-30">
-                <div
-                  role="menu"
-                  className="w-48 bg-[#111111] border border-[#2a2a2a] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] py-1 overflow-hidden"
-                >
-                  {toolLinks.map((link) => (
-                    <Link
-                      key={link.name}
-                      href={link.href}
-                      role="menuitem"
-                      onClick={() => setToolsOpen(false)}
-                      className={`block px-4 py-2 text-sm transition-colors hover:bg-[#1a1a1a] ${isActivePath(link.href)
-                        ? "text-white"
-                        : "text-[#a1a1a1] hover:text-white"
-                        }`}
-                    >
-                      {link.name}
-                    </Link>
-                  ))}
+          <nav aria-label="Main" className="hidden flex-1 items-center lg:flex">
+            <div ref={toolsRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={menu === "tools"}
+                onClick={() => setMenu(menu === "tools" ? null : "tools")}
+                className={navClass(toolsActive || menu === "tools")}
+              >
+                Tools
+                <ChevronDown
+                  aria-hidden
+                  className={`h-4 w-4 transition-transform ${menu === "tools" ? "rotate-180" : ""}`}
+                />
+              </button>
+              {menu === "tools" && (
+                <div className={`absolute left-0 top-full mt-2 grid w-[36rem] grid-cols-2 gap-x-2 p-3 ${PANEL}`}>
+                  <ToolGroup title="Start here" tools={CORE_TOOLS} isActive={isActive} onPick={close} />
+                  <ToolGroup title="For a specific AI" tools={PLATFORM_TOOLS} isActive={isActive} onPick={close} />
                 </div>
+              )}
+            </div>
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={navClass(isActive(link.href))}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Star Promhance on GitHub (opens in a new tab)"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-[#a1a1a1] transition-colors hover:text-white"
+            >
+              <GithubIcon className="h-5 w-5" />
+            </a>
+
+            {!loading && !user && (
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center rounded-lg bg-white px-4 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#dcdcdc]"
+              >
+                Sign in
+              </Link>
+            )}
+
+            {!loading && user && (
+              <div ref={accountRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={menu === "account"}
+                  aria-label="Account menu"
+                  onClick={() => setMenu(menu === "account" ? null : "account")}
+                  className="flex h-10 items-center gap-2 rounded-lg px-1.5 text-sm text-[#d4d4d4] transition-colors hover:text-white"
+                >
+                  <UserAvatar user={user} className="h-8 w-8 text-xs" />
+                  <ChevronDown aria-hidden className="h-4 w-4 text-[#a1a1a1]" />
+                </button>
+                {menu === "account" && (
+                  <div className={`absolute right-0 top-full mt-2 w-60 p-1.5 ${PANEL}`}>
+                    <div className="px-3 pb-2.5 pt-2">
+                      <p className="truncate text-sm font-medium text-white">{getDisplayName(user)}</p>
+                      <p className="truncate text-xs text-[#a1a1a1]">{user.email}</p>
+                    </div>
+                    <Link href="/history" onClick={close} className={MENU_ITEM}>
+                      <History aria-hidden className="h-4 w-4" />
+                      My history
+                    </Link>
+                    <Link href="/profile" onClick={close} className={MENU_ITEM}>
+                      <User aria-hidden className="h-4 w-4" />
+                      Profile
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        void signOut();
+                      }}
+                      className={MENU_ITEM}
+                    >
+                      <LogOut aria-hidden className="h-4 w-4" />
+                      Sign out
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
 
-          {navLinks.slice(1).map((link) => (
-            <NavPill key={link.name} href={link.href} active={isActivePath(link.href)}>
-              {link.name}
-            </NavPill>
-          ))}
-        </nav>
-
-        {/* Right Actions (Desktop) */}
-        <div className="hidden lg:flex items-center gap-3">
-          <a
-            href="https://github.com/Abhijeet-cypher/Promhance"
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-medium text-[#a1a1a1] hover:text-white transition-colors flex items-center gap-2 group"
-          >
-            <GithubIcon className="w-5 h-5 group-hover:text-blue-400 transition-colors" />
-            <span className="hidden xl:inline-block whitespace-nowrap">Star us</span>
-          </a>
-
-          {!loading && !user && (
-            <Link
-              href="/login"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-500/10 border border-blue-500/30 text-blue-300 hover:bg-blue-500/15 hover:border-blue-500/45 transition-all"
+          {/* Phone and tablet */}
+          <div className="ml-auto flex items-center gap-1 lg:hidden">
+            {!loading && !user && (
+              <Link href="/login" onClick={close} className="px-3 py-2.5 text-sm font-medium text-white">
+                Sign in
+              </Link>
+            )}
+            <button
+              type="button"
+              aria-expanded={menu === "mobile"}
+              aria-label={menu === "mobile" ? "Close menu" : "Open menu"}
+              onClick={() => setMenu(menu === "mobile" ? null : "mobile")}
+              className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-lg text-white"
             >
-              <LogIn className="w-4 h-4" strokeWidth={2} />
-              <span>Sign in</span>
-            </Link>
-          )}
-
-          {!loading && user && (
-            <div className="relative">
-              <button
-                onClick={() => setUserMenuOpen((open) => !open)}
-                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-[#111111] border border-[#2a2a2a] hover:border-[#3a3a3a] transition-colors"
-                aria-label="Account menu"
-              >
-                <UserAvatar user={user} className="h-7 w-7 text-[11px]" />
-                <span className="hidden xl:inline-block max-w-[130px] truncate text-xs text-[#d4d4d4]">
-                  {getDisplayName(user)}
-                </span>
-              </button>
-
-              {userMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setUserMenuOpen(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-52 bg-[#111111] border border-[#2a2a2a] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] z-20 flex flex-col overflow-hidden py-1">
-                    <div className="flex items-center gap-2.5 px-3 py-2.5 border-b border-[#1f1f1f]">
-                      <UserAvatar user={user} className="h-9 w-9 text-sm" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-white truncate">{getDisplayName(user)}</p>
-                        <p className="text-[11px] text-[#525252] truncate">{user.email}</p>
-                      </div>
-                    </div>
-                    <Link
-                      href="/history"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="px-3 py-2 text-xs text-[#a1a1a1] hover:text-white hover:bg-[#1a1a1a] transition-colors flex items-center gap-2"
-                    >
-                      <History className="w-3.5 h-3.5" />
-                      My history
-                    </Link>
-                    <Link
-                      href="/profile"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="px-3 py-2 text-xs text-[#a1a1a1] hover:text-white hover:bg-[#1a1a1a] transition-colors flex items-center gap-2"
-                    >
-                      <User className="w-3.5 h-3.5" />
-                      Profile
-                    </Link>
-                    <button
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        void signOut();
-                      }}
-                      className="px-3 py-2 text-xs text-[#a1a1a1] hover:text-white hover:bg-[#1a1a1a] transition-colors flex items-center gap-2 text-left"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      Sign out
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+              {menu === "mobile" ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          title="Toggle Menu"
-          className="lg:hidden relative z-50 p-2 -mr-2 text-[#a1a1a1] hover:text-white transition-colors"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-
-        {/* Mobile Navigation Menu */}
-        <div
-          className={`fixed inset-0 bg-[#0a0a0a]/98 backdrop-blur-xl z-40 transition-all duration-500 ease-in-out lg:hidden overflow-y-auto ${mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-            }`}
-        >
-          <div className="flex min-h-full flex-col justify-center items-center gap-8 px-6 py-24">
-          <nav className="flex flex-col items-center gap-5">
-            {mobileLinks.map((link, i) => {
-              const isActive = isActivePath(link.href);
-              return (
+        {menu === "mobile" && (
+          <nav
+            aria-label="Main"
+            className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#1f1f1f] bg-[#0a0a0a] px-2 pb-10 pt-4 sm:px-8 lg:hidden"
+          >
+            <div className="grid gap-6 sm:grid-cols-2">
+              <ToolGroup title="Start here" tools={CORE_TOOLS} isActive={isActive} onPick={close} />
+              <ToolGroup title="For a specific AI" tools={PLATFORM_TOOLS} isActive={isActive} onPick={close} />
+            </div>
+            <div className="mt-6 border-t border-[#1f1f1f] pt-4">
+              {NAV_LINKS.filter((l) => l.href !== "/promai").map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.href}
                   href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  style={{ transitionDelay: `${mobileMenuOpen ? i * 50 : 0}ms` }}
-                  className={`text-2xl font-semibold tracking-tight transition-all duration-500 ${mobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-                    } ${isActive
-                      ? "text-blue-400"
-                      : "text-[#a1a1a1] hover:text-white"
-                    }`}
+                  onClick={close}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className="flex min-h-11 items-center rounded-lg px-3 text-base font-medium text-white"
                 >
                   {link.name}
                 </Link>
-              );
-            })}
-          </nav>
-
-          {!loading && (
-            user ? (
-              <div className="flex flex-col items-center gap-4">
-                <Link
-                  href="/profile"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3"
-                >
-                  <UserAvatar user={user} className="h-11 w-11 text-base" />
-                  <span className="text-left">
-                    <span className="block max-w-[220px] truncate text-base font-semibold text-white">
-                      {getDisplayName(user)}
-                    </span>
-                    <span className="block max-w-[220px] truncate text-xs text-[#525252]">
-                      {user.email}
-                    </span>
+              ))}
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-11 items-center rounded-lg px-3 text-base font-medium text-white"
+              >
+                GitHub
+              </a>
+            </div>
+            {!loading && user && (
+              <div className="mt-4 border-t border-[#1f1f1f] pt-4">
+                <Link href="/profile" onClick={close} className="flex min-h-14 items-center gap-3 px-3">
+                  <UserAvatar user={user} className="h-10 w-10 text-base" />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-white">{getDisplayName(user)}</span>
+                    <span className="block truncate text-sm text-[#a1a1a1]">{user.email}</span>
                   </span>
                 </Link>
                 <button
+                  type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
+                    close();
                     void signOut();
                   }}
-                  className="text-lg font-semibold tracking-tight text-[#a1a1a1] hover:text-white transition-colors"
+                  className="flex min-h-11 w-full items-center px-3 text-base font-medium text-[#a1a1a1]"
                 >
                   Sign out
                 </button>
               </div>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-lg font-semibold tracking-tight text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                Sign in
-              </Link>
-            )
-          )}
-          </div>
-        </div>
-
+            )}
+          </nav>
+        )}
       </div>
     </header>
   );
 }
 
-function NavPill({
-  href,
-  active,
-  children,
+function ToolGroup({
+  title,
+  tools,
+  isActive,
+  onPick,
 }: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
+  title: string;
+  tools: ToolLink[];
+  isActive: (href: string) => boolean;
+  onPick: () => void;
 }) {
   return (
-    <Link
-      href={href}
-      className={`relative whitespace-nowrap px-3 xl:px-4 py-2 rounded-full text-sm font-medium transition-colors outline-none ${active
-        ? "text-white"
-        : "text-[#a1a1a1] hover:text-white hover:bg-white/5"
-        }`}
-    >
-      {active && (
-        <div className="absolute inset-0 rounded-full border border-blue-500/60 shadow-[0_0_14px_rgba(59,130,246,0.25)]" />
-      )}
-      <span className="relative z-10">{children}</span>
-    </Link>
+    <div>
+      <p className="px-3 pb-1.5 pt-1 text-sm text-[#8c8c8c]">{title}</p>
+      {tools.map((tool) => (
+        <Link
+          key={tool.href}
+          href={tool.href}
+          onClick={onPick}
+          aria-current={isActive(tool.href) ? "page" : undefined}
+          className="block rounded-lg px-3 py-2 transition-colors hover:bg-[#2a2a2a] aria-[current=page]:bg-[#242424]"
+        >
+          <span className="block text-[0.9375rem] font-medium text-white">{tool.label}</span>
+          <span className="block text-sm text-[#a1a1a1]">{tool.desc}</span>
+        </Link>
+      ))}
+    </div>
   );
 }
 
-// Simple github icon component
 function GithubIcon(props: React.ComponentProps<"svg">) {
   return (
-    <svg
-      fill="currentColor"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
+    <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden {...props}>
       <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
     </svg>
   );
 }
-
